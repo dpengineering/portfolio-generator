@@ -107,6 +107,13 @@ the `standalone-archive` tag; restore them with
   instructions written as terms) and remembers the answers in
   `tools/keyterms-decisions.json` — and commit that file. A
   `*Same as 9.1, plus...` line pulls in that unit's list for the same rotation.
+- **My posts** (unit post only, [`refposts.js`](refposts.js)). The preview
+  pane's switch swaps the live preview for up to four of the student's own
+  rotation/weekly posts, opened from files on the device or, when signed in, from
+  Drive. Photos can be added to Part 1, Part 2 or the reflection, with their
+  captions. Text can only be copied, and copying reminds students to rewrite it
+  for the whole unit/month. Loaded posts are for that visit only, never saved in
+  the draft or download. See [the plan](docs/PLAN-reference-panel.md).
 - A **personal project** toggle drops the school fields. Personal projects are
   for the student's own content and later publication on their personal site —
   they carry no Canvas or grading requirements, so they never generate a
