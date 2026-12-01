@@ -293,6 +293,7 @@
 <script src="shared.js?v=21"></script>
 <script src="unitrubric.js?v=1"></script>
 <script src="drive.js?v=8"></script>
+<script src="refposts.js?v=1"></script>
 <script>
 const state={images:{},cover:null,fileMgmt:[],reflectionImgs:[]};
 const DRAFT_KEY="unitPostDraft";
@@ -801,6 +802,7 @@ function updatePreview(){
   const kb=Math.round(new Blob([html]).size/1024);
   $("size").textContent=kb>1024?(kb/1024).toFixed(1)+" MB":kb+" KB";
   validate();
+  refSync();     // a photo removed on the left loses its ✓ in My posts
 }
 
 // ---- download / draft ----
@@ -1076,6 +1078,21 @@ trackProfile(PROFILE_FIELDS);
 // does anything for a student who signed in on the hub.
 driveTool({tool:"unit",label:"Unit post",draftKey:DRAFT_KEY,posts:["unit","monthly"],collect,openText,
   ownCover:()=>!!state.cover&&!state.coverRef});
+// "My posts" in the preview pane: earlier rotation/weekly posts to look back at
+// while writing (refposts.js). The week card is replaced by Clear and Load, and
+// state.reflectionImgs is reassigned, so the slots look both up at call time.
+const theWeekImgs=g=>{const c=document.querySelector(".week");return c&&state.images[c.dataset.id]&&state.images[c.dataset.id][g];};
+const redrawWeek=()=>{const c=document.querySelector(".week");if(c)renderThumbs(c.dataset.id);};
+refPanel({
+  slots:[
+    {label:"Part 1",max:IMAGES_PER_PART,list:()=>theWeekImgs("g1"),render:redrawWeek},
+    {label:"Part 2",max:IMAGES_PER_PART,list:()=>theWeekImgs("g2"),render:redrawWeek},
+    {label:"Reflection",max:REFLECT_IMAGES,list:()=>state.reflectionImgs,render:renderReflectionImgs}
+  ],
+  changed:()=>{autosave();updatePreview();},
+  monthly:isMonthly,
+  me:()=>({first:val("firstName"),last:val("lastName")})
+});
 </script>
 </body>
 </html>
