@@ -140,21 +140,23 @@ function wireDrop(el,onFiles){
 }
 
 // ---- sentence-starter engine (the STARTERS phrase lists stay per-page) ----
-// Rotation timing (tweak freely): FADE_MS = crossfade length; ROTATE_MS = how long
-// each suggestion stays before changing; boxes are spread across STAGGER_SLOTS ticks
-// so the boxes never change at the same moment.
-const FADE_MS=500, ROTATE_MS=12000, STAGGER_SLOTS=3;
+// Each writing box gets a small "💡 Ideas" button that opens a bar with one
+// suggestion and ‹ › 🎲 to step through them. Closed by default (open when the
+// student has tips on, see wireChrome), and it no longer rotates on its own:
+// students know the format, and a line that changed every few seconds under
+// the box they were typing in was a distraction. The box's word counter is
+// pulled onto the same row, so a closed bar costs no extra line.
 // A list item is either a sentence starter (a string, tapped to insert it) or a
 // guiding question ({q:"..."}), which is only something to think about: tapping
 // it inserts nothing. Questions are styled by .starter.is-question per page.
-let _starterCount=0;   // assigns each starter bar a distinct stagger phase
+const FADE_MS=250;
 const isQuestion=item=>!!(item&&item.q);
 function showStarter(bar,fade){
   const el=bar.querySelector(".starter-text"), item=bar._list[+bar.dataset.idx];
   const paint=()=>{
     const q=isQuestion(item);
     bar.classList.toggle("is-question",q);
-    bar.querySelector(".starter-label").textContent=q?"🤔 Think about:":"💡 Try:";
+    bar.querySelector(".starter-label").textContent=q?"Think about:":"Try:";
     el.title=q?"A question to think about as you write":"Click to insert this starter";
     el.textContent=q?item.q:item;el.style.opacity="1";
   };
@@ -181,15 +183,23 @@ function insertAtCaret(ta,text){
 }
 function wireStarter(ta,bar,list,seed){
   if(!ta||!bar||!list||!list.length)return;
-  bar.innerHTML='<span class="starter-label">💡 Try:</span>'+
+  chromeStyles();
+  bar.innerHTML='<button type="button" class="starter-toggle" title="Sentence starters and questions" aria-expanded="false">💡 Ideas</button>'+
+    '<span class="starter-label">Try:</span>'+
     '<button type="button" class="starter-text" title="Click to insert this starter"></button>'+
     '<button type="button" class="starter-nav starter-prev" title="Previous suggestion" aria-label="Previous suggestion">‹</button>'+
     '<button type="button" class="starter-nav starter-next" title="Next suggestion" aria-label="Next suggestion">›</button>'+
     '<button type="button" class="starter-nav starter-rand" title="Random suggestion" aria-label="Random suggestion">🎲</button>';
+  // The box's word counter sits right after the bar in every page's markup;
+  // move it onto the bar's row. Its id/classes are unchanged, so the page
+  // still finds it.
+  const ctr=bar.nextElementSibling;
+  if(ctr&&ctr.classList.contains("counter"))bar.appendChild(ctr);
   bar._ta=ta;bar._list=list;
-  bar.dataset.phase=(_starterCount++)%STAGGER_SLOTS;   // stagger so bars don't rotate in unison
   bar.dataset.idx=((seed%list.length)+list.length)%list.length;
   showStarter(bar,false);
+  setStarterOpen(bar,document.body.classList.contains("tips"));
+  bar.querySelector(".starter-toggle").onclick=()=>setStarterOpen(bar,!bar.classList.contains("open"));
   bar.querySelector(".starter-text").onclick=()=>{
     const item=bar._list[+bar.dataset.idx];
     if(isQuestion(item))ta.focus();else insertAtCaret(ta,item);
@@ -198,17 +208,10 @@ function wireStarter(ta,bar,list,seed){
   bar.querySelector(".starter-next").onclick=()=>advanceStarter(bar,1);
   bar.querySelector(".starter-rand").onclick=()=>randomStarter(bar);
 }
-// Rotate suggestions on a slow tick, staggered so the boxes change at different
-// times (one per tick), and never change a box being edited or hovered.
-let _starterTick=0;
-setInterval(()=>{
-  _starterTick++;
-  document.querySelectorAll(".starter").forEach(bar=>{
-    if((+bar.dataset.phase)!==(_starterTick%STAGGER_SLOTS))return;
-    if(bar.matches(":hover"))return;              // hold still while the mouse is over the starter
-    if(bar._ta!==document.activeElement)advanceStarter(bar);
-  });
-},ROTATE_MS/STAGGER_SLOTS);
+function setStarterOpen(bar,open){
+  bar.classList.toggle("open",open);
+  const t=bar.querySelector(".starter-toggle");if(t)t.setAttribute("aria-expanded",open?"true":"false");
+}
 
 // ---- key term word bank (grades 9–11) --------------------------------------
 // keyterms.json maps grade -> unit -> rotation -> {terms, notes}. It's built from
@@ -322,7 +325,7 @@ function ktStyle(){
 function wireKeyTermBank(opts){
   ktStyle();
   const el=document.createElement("div");
-  el.className=opts.panel.className+" kt";el.hidden=true;   // same look as the panel
+  el.className=opts.panel.className.replace(/\btips-only\b/,"").trim()+" kt";el.hidden=true;   // same look as the panel (but shown even when tips are off)
   opts.panel.after(el);
   let last=null, shown="", tab=null;
   document.addEventListener("focusin",e=>{if(opts.boxes().includes(e.target))last=e.target;});
@@ -669,15 +672,185 @@ function autosave(){
     // Signed in to Google Drive (drive.js)? Queue a copy there too. Drive has no
     // 5MB ceiling, so it gets the full draft even when the browser can't hold it.
     if(typeof driveDraftChanged==="function")driveDraftChanged();
+    markUnsaved(true);
     if(tryStore(collect())){savedNote("✓ saved in this browser");return;}
     const light=(typeof collectLight==="function")?collectLight():null;
     if(light&&tryStore(light)){
       savedNote("✓ saved — text only");
-      warnOnce("This draft is too big to keep your photos in the browser. Your writing is saved, but you'll need to re-add photos if you reload. Use 💾 Save draft to keep everything in a file.");
+      warnOnce("This draft is too big to keep your photos in the browser. Your writing is saved, but you'll need to re-add photos if you reload. Use Save draft in the ⋯ menu to keep everything in a file.");
       return;
     }
-    warnOnce("Couldn't save a draft in this browser. Use 💾 Save draft to keep your work in a file.");
+    warnOnce("Couldn't save a draft in this browser. Use Save draft in the ⋯ menu to keep your work in a file.");
   },600);
+}
+
+// ---- minimal page chrome (weekly.html, unit.html) ------------------------------
+// One slim top bar: a back link, the page name, the save note, the Download
+// button(s) and a ⋯ menu for everything else (save, open, tips, clear). The
+// download requirements live in a checklist that opens from the Download
+// button instead of sitting on the page, and each section's heading says how
+// many of its requirements are left. Long explanations are kept, marked
+// .tips-only, and shown only with "Show tips" on (saved in the profile).
+// Students know the format by now; a transfer or anyone who wants a refresher
+// turns tips on from the menu.
+const TIPS_DEFAULT=false;
+let _chromeStyled=false;
+function chromeStyles(){
+  if(_chromeStyled)return;_chromeStyled=true;
+  const st=document.createElement("style");
+  st.textContent=
+`body.chrome{display:flex;flex-direction:column;height:100vh}
+body.chrome>.wrap{flex:1;min-height:0;height:auto}
+.topbar{position:relative;z-index:20;display:flex;align-items:center;gap:.5rem;padding:.5rem .9rem;background:#fff;border-bottom:1px solid var(--border)}
+.topbar .back{color:var(--muted);text-decoration:none;font-size:1.05rem;line-height:1;padding:.35rem .5rem;border-radius:8px}
+.topbar .back:hover{background:#f1f5f9;color:var(--ink)}
+.topbar h1{margin:0;font-size:1rem;font-weight:700;color:var(--ink);white-space:nowrap}
+.topbar .spacer{flex:1}
+.topbar .savednote{min-width:0;text-align:right}
+.topbar .drive-chip{min-width:0}
+.topbar .btn{padding:.45rem .9rem;font-size:.88rem}
+.btn.incomplete{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.menu-btn{position:relative;background:transparent;color:var(--muted);border:1px solid var(--border);padding:.38rem .65rem;font-size:1rem;line-height:1}
+.menu-btn:hover{background:#f8fafc;color:var(--ink)}
+body.unsaved:not(.drive-live) .menu-btn::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#f59e0b}
+body.unsaved:not(.drive-live) #save::after{content:" •";color:#f59e0b}
+.pop{position:absolute;top:calc(100% + 4px);right:.9rem;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.15);z-index:30}
+.menu-pop{min-width:13rem;padding:.3rem;display:flex;flex-direction:column}
+.menu-pop button{display:block;width:100%;text-align:left;background:none!important;color:var(--ink)!important;border:0!important;border-radius:6px;padding:.5rem .7rem;font-size:.86rem;font-weight:500}
+.menu-pop button:hover{background:#f1f5f9!important}
+.menu-pop button.danger{color:#b91c1c!important}
+.menu-pop button.armed{background:#b91c1c!important;color:#fff!important}
+.menu-pop hr{border:0;border-top:1px solid var(--border);margin:.25rem 0;width:100%}
+.menu-pop .menu-note{font-size:.72rem;color:var(--muted);padding:.1rem .7rem .4rem}
+.gate.pop{width:min(26rem,calc(100vw - 2rem));padding:.5rem;max-height:70vh;overflow:auto;font-size:.84rem;margin:0}
+.gate .ghead{font-weight:700;margin:.25rem .35rem .3rem}
+.gate .req{display:flex;align-items:baseline;gap:.5rem;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:.3rem .35rem;font-weight:500;font-size:.84rem;cursor:default}
+.gate .req[data-fold]{cursor:pointer}
+.gate .req[data-fold]:hover{background:#f8fafc}
+.gate .req.ok{color:var(--ok)}
+.gate .req.no{color:#b91c1c}
+.gate .req .mark{font-weight:700;flex:none}
+.gate .gdone{padding:.4rem .35rem;color:var(--ok);font-weight:600}
+details.fold>summary .fold-note.ok{color:var(--ok)}
+details.fold>summary .fold-note.todo{color:#b45309}
+body:not(.tips) .tips-only{display:none!important}
+.idline{display:flex;align-items:center;gap:.4rem;font-size:.9rem;font-weight:600;margin:.1rem 0 .2rem}
+.idline .id-edit{background:none;border:0;color:var(--muted);padding:.15rem .4rem;font-size:.78rem;font-weight:600;text-decoration:underline}
+.idline .id-edit:hover{color:var(--ink)}
+.drop-links{font-size:.76rem;color:var(--muted);margin:.8rem 0 0}
+.drop-links a{color:var(--accent);font-weight:600}
+.coverrow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 0}
+.coverrow .gradpick{margin:0}
+.coverrow .drop.cover-tile{padding:.28rem .75rem;border-width:1px;border-radius:999px;font-size:.78rem;background:#fff;white-space:nowrap}
+.coverrow .refrow{margin:0}
+.coverrow .reftoggle{font-weight:500;align-items:center;border:1px solid var(--border);border-radius:999px;padding:.24rem .65rem;background:#fff}
+.coverrow .reftoggle input{margin:0}
+.starter .starter-toggle{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:.14rem .6rem;font-size:.74rem;font-weight:600;line-height:1.3;flex:none}
+.starter .starter-toggle:hover{background:#fff;color:var(--ink)}
+.starter.open .starter-toggle{color:var(--accent);border-color:currentColor}
+.starter:not(.open) .starter-label,.starter:not(.open) .starter-text,.starter:not(.open) .starter-nav{display:none}
+.starter>.counter{margin:0 0 0 auto}
+.counter.lo{color:var(--muted)!important;font-weight:500}
+@media (max-width:820px){body.chrome{display:block;height:auto}.topbar{flex-wrap:wrap}.topbar .savednote{display:none}}`;
+  document.head.appendChild(st);
+}
+// Call once, first thing in the page script, so starters and sections wired
+// afterwards already know whether tips are on.
+function wireChrome(){
+  chromeStyles();
+  document.body.classList.add("chrome");
+  applyTips(tipsOn(),false);
+  const btn=$("menuBtn"), pop=$("menuPop");
+  if(btn&&pop){
+    btn.onclick=e=>{e.stopPropagation();const g=$("gate");if(g)g.hidden=true;pop.hidden=!pop.hidden;};
+    // Most items close the menu; Clear keeps it open for its confirming click.
+    pop.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.hasAttribute("data-keep"))pop.hidden=true;});
+  }
+  const tb=$("tipsBtn");if(tb)tb.onclick=()=>applyTips(!document.body.classList.contains("tips"),true);
+  document.addEventListener("click",e=>{
+    if(pop&&!pop.hidden&&!pop.contains(e.target))pop.hidden=true;
+    const g=$("gate");
+    if(g&&!g.hidden&&!g.contains(e.target)&&!e.target.closest(".gate-btn"))g.hidden=true;
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Escape")return;
+    if(pop)pop.hidden=true;const g=$("gate");if(g)g.hidden=true;
+  });
+}
+function tipsOn(){const p=storedProfile();return p.tips===undefined?TIPS_DEFAULT:!!p.tips;}
+function applyTips(on,save){
+  document.body.classList.toggle("tips",on);
+  const tb=$("tipsBtn");if(tb)tb.textContent=on?"Hide tips":"Show tips";
+  if(save){
+    saveProfile({tips:on});
+    document.querySelectorAll(".starter").forEach(b=>setStarterOpen(b,on));
+  }
+}
+// The amber dot on ⋯: there are edits since the last Save draft, download or
+// open. Only shown when not signed in to Drive (Drive keeps the draft itself).
+function markUnsaved(on){if(document.body)document.body.classList.toggle("unsaved",!!on);}
+
+// The download checklist. groups: [{head, rows:[{ok, label, fold}]}], where
+// fold names the section (details.fold[data-fold]) a row belongs to. Rows with
+// a fold are clickable (they open and scroll to that section) and count toward
+// that section's "N left" / ✓. Labels are the page's own text, not student
+// input. Returns the number of rows still missing, per group.
+function renderGate(groups){
+  const g=$("gate");if(!g)return groups.map(()=>0);
+  const missing=groups.map(gr=>gr.rows.filter(r=>!r.ok).length);
+  g.innerHTML=groups.map((gr,i)=>`<div class="ghead">${gr.head}</div>`+
+    (missing[i]?gr.rows.map(r=>`<button type="button" class="req ${r.ok?"ok":"no"}"${r.fold?` data-fold="${r.fold}"`:""}><span class="mark">${r.ok?"✓":"○"}</span><span>${r.label}</span></button>`).join("")
+      :`<div class="gdone">✓ All done — ready to download</div>`)).join("");
+  g.querySelectorAll(".req[data-fold]").forEach(b=>b.onclick=()=>{g.hidden=true;jumpToFold(b.dataset.fold);});
+  const per={};
+  groups.forEach(gr=>gr.rows.forEach(r=>{if(r.fold)per[r.fold]=(per[r.fold]||0)+(r.ok?0:1);}));
+  Object.keys(per).forEach(f=>foldStatus(document.querySelector(`details.fold[data-fold="${f}"]`),per[f]));
+  return missing;
+}
+function toggleGate(){const g=$("gate");if(g){const m=$("menuPop");if(m)m.hidden=true;g.hidden=!g.hidden;}}
+// A Download button reads "Download · 3 left" until its requirements are met;
+// pressing it then opens the checklist (the page's click handler calls
+// toggleGate() when validate() fails) instead of being greyed out.
+function gateButton(btn,label,missing){
+  if(!btn)return;
+  btn.disabled=false;
+  btn.classList.add("gate-btn");
+  btn.classList.toggle("incomplete",missing>0);
+  btn.textContent=missing?`${label} · ${missing} left`:label;
+  btn.title=missing?"See what's left before you can download":"";
+}
+function jumpToFold(name){
+  const d=document.querySelector(`details.fold[data-fold="${name}"]`);if(!d)return;
+  d.open=true;
+  d.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function foldStatus(d,missing){
+  if(!d)return;
+  const n=d.querySelector(":scope > summary > .fold-note");if(!n)return;
+  n.textContent=missing?`${missing} left`:"✓";
+  n.classList.toggle("ok",!missing);n.classList.toggle("todo",!!missing);
+}
+// Name and grade come from the hub profile, so the Title Card shows them as one
+// line with an Edit link instead of three fields. The fields open by
+// themselves while anything is missing, and once the student has been in them
+// they stay open for the visit, so they never fold away mid-typing.
+// opts.personal(): grade not needed. Returns sync(); the page calls it from
+// validate().
+function wireIdLine(opts){
+  const line=$("idLine"), fields=$("idFields");
+  if(!line||!fields)return ()=>{};
+  let editing=false;
+  line.querySelector(".id-edit").onclick=()=>{editing=true;sync();$("firstName").focus();};
+  fields.addEventListener("focusin",()=>{editing=true;});
+  function sync(){
+    const f=val("firstName"), l=val("lastName"), g=$("grade").value;
+    const personal=!!(opts&&opts.personal&&opts.personal());
+    const open=editing||!(f&&l&&(personal||g));
+    fields.hidden=!open;line.hidden=open;
+    line.querySelector(".id-text").textContent=[`${f} ${l}`.trim(),personal?"":`Grade ${g}`].filter(Boolean).join(" · ");
+  }
+  sync();
+  return sync;
 }
 
 // ---- collapsible sections --------------------------------------------------

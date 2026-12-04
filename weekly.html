@@ -12,13 +12,7 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f1f5f9}
-  header.app{background:#0f172a;color:#fff;padding:1.1rem 1.25rem}
-  header.app h1{margin:0;font-size:1.25rem}
-  header.app p{margin:.25rem 0 0;color:#cbd5e1;font-size:.9rem}
-  .app-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-  .switch-link{flex:none;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:.82rem;font-weight:600;padding:.5rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);white-space:nowrap}
-  .switch-link:hover{background:rgba(255,255,255,.22)}
-  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;height:calc(100vh - 76px)}
+  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;height:100vh}
   .form{overflow-y:auto;padding:1.25rem;border-right:1px solid var(--border)}
   .preview{overflow:hidden;background:#fff;display:flex;flex-direction:column}
   .preview .bar{padding:.5rem .75rem;border-bottom:1px solid var(--border);font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
@@ -44,7 +38,6 @@
   .btn{background:var(--accent);color:#fff}
   .btn.alt{background:#fff;color:var(--ink);border:1px solid var(--border)}
   .btn.ghost{background:transparent;color:var(--muted);border:1px dashed var(--border)}
-  .toolbar{background:#f1f5f9;padding:.5rem 0 .75rem;display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem;border-bottom:1px solid var(--border)}
   .drop{border:2px dashed var(--border);border-radius:10px;padding:1rem;text-align:center;color:var(--muted);font-size:.85rem;cursor:pointer;background:var(--panel)}
   .drop.over{border-color:var(--accent);background:#e0f2fe;color:var(--accent)}
   .drop.busy{opacity:.75;border-style:solid;color:var(--accent);cursor:progress}
@@ -61,18 +54,10 @@
   .savednote{display:inline-block;min-width:13em;min-height:1.3em;font-size:.78rem;color:var(--ok);transition:opacity .6s}
   .help{background:#ecfeff;border:1px solid #a5f3fc;border-radius:8px;padding:.6rem .75rem;font-size:.82rem;color:#0e7490;margin-bottom:1rem}
   button:disabled{opacity:.5;cursor:not-allowed}
-  .gate{border:1px solid var(--border);border-radius:8px;padding:.6rem .75rem;margin-bottom:1rem;background:#fff;font-size:.84rem}
-  .gate .ghead{font-weight:700;margin-bottom:.4rem}
-  .req{display:flex;align-items:center;gap:.45rem;padding:.15rem 0}
-  .req.ok{color:var(--ok)}
-  .req.no{color:#b91c1c}
-  .req .mark{font-weight:700}
   .counter{font-size:.78rem;font-weight:600;margin-top:.3rem;text-align:right}
   .counter.lo{color:#b91c1c}
   .counter.hi{color:#b45309}
   .counter.ok{color:var(--ok)}
-  .btn.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca}
-  .btn.danger.armed{background:#b91c1c;color:#fff;border-color:#b91c1c}
   .tip{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:.6rem .75rem;font-size:.8rem;color:#9a3412;margin:.6rem 0 .25rem}
   .tip a{color:#c2410c;font-weight:600}
   .tip.green{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
@@ -103,6 +88,7 @@
   #perfSection fieldset{border-color:#ddd6fe}
   #perfSection legend{color:var(--senior)}
   #downloadPerf{background:var(--senior)}
+  #downloadPerf.incomplete{background:#fff;color:var(--senior);box-shadow:inset 0 0 0 1.5px var(--senior)}
   .selfscore{display:flex;align-items:baseline;gap:.6rem;background:#faf8ff;border:1px solid #ddd6fe;border-radius:8px;padding:.5rem .75rem;margin-top:.8rem}
   .selfscore .ssnum{font-size:1.5rem;font-weight:800;color:var(--senior);line-height:1}
   .selfscore .sslab{font-size:.82rem;font-weight:600;color:var(--ink)}
@@ -152,58 +138,53 @@
 </style>
 </head>
 <body>
-<header class="app">
-  <div class="app-head">
-    <div>
-      <h1>📘 Portfolio Post Generator</h1>
-      <p>Write up this week's / rotation's work, add captioned photos, and download a finished portfolio page.</p>
-    </div>
-    <a class="switch-link" href="index.html">← All tools</a>
+<div class="toolbar topbar">
+  <a class="back" href="index.html" title="All tools" aria-label="All tools">←</a>
+  <h1 id="pageTitle">Rotation post</h1>
+  <span class="spacer"></span>
+  <span class="savednote" id="autonote"></span>
+  <button class="btn" id="downloadPerf" hidden>Download review</button>
+  <button class="btn" id="download">Download</button>
+  <button class="menu-btn" id="menuBtn" type="button" title="More" aria-label="More">⋯</button>
+  <div class="menu-pop pop" id="menuPop" hidden>
+    <button type="button" id="save">Save draft</button>
+    <button type="button" id="loadBtn">Open draft or post</button>
+    <input type="file" id="loadFile" accept=".json,.html,.htm,application/json,text/html" hidden>
+    <hr>
+    <button type="button" id="tipsBtn">Show tips</button>
+    <button type="button" id="clear" class="danger" data-keep>Clear post</button>
   </div>
-</header>
+  <div class="gate pop" id="gate" hidden></div>
+</div>
 
 <div class="wrap">
   <div class="form">
-    <div class="toolbar">
-      <button class="btn" id="downloadPerf" hidden>⬇ Download performance review</button>
-      <button class="btn" id="download">⬇ Download portfolio</button>
-      <button class="btn alt" id="save">💾 Save draft</button>
-      <button class="btn alt" id="loadBtn">📂 Load draft or post</button>
-      <input type="file" id="loadFile" accept=".json,.html,.htm,application/json,text/html" hidden>
-      <button class="btn ghost" id="foldAll" type="button" title="Collapse or expand every section">⊟ Collapse all</button>
-      <button class="btn danger" id="clear">🗑 Clear</button>
-      <span class="savednote" id="autonote"></span>
-    </div>
-
-    <div class="tip"><span class="save-warn">⚠️ <strong>Your work isn't saved automatically.</strong> Tap <strong>💾 Save draft</strong> before you close this page, and <strong>📂 Load draft</strong> to pick up where you left off.</span>
-      You can also use <a href="https://docs.google.com/document/d/1iV-RUj3dHnWcRVB7tMuCfEqWDeEDLgmjhzk_8CkwKcI/copy" target="_blank">this Google Doc Template</a> to draft your writing.</div>
-
-    <div class="gate" id="gate"></div>
-
-    <div class="help">
-      <strong><a href="https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms" target="_blank">Key terms:</a></strong> wrap a word in asterisks like *torque* to show it as a light-blue key term.
+    <div class="help tips-only">
+      <span class="save-warn"><strong>Your work isn't saved automatically.</strong> Use <strong>Save draft</strong> in the ⋯ menu before you close this page, and <strong>Open draft or post</strong> to pick up where you left off. </span>
+      Tap Download any time to see what's left. You can draft in <a href="https://docs.google.com/document/d/1iV-RUj3dHnWcRVB7tMuCfEqWDeEDLgmjhzk_8CkwKcI/copy" target="_blank">this Google Doc template</a>.
+      <br><strong><a href="https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms" target="_blank">Key terms:</a></strong> wrap a word in asterisks like *torque* to show it as a light-blue key term.
     </div>
 
     <details class="fold" data-fold="title" open>
       <summary>Title Card<span class="fold-note"></span></summary>
       <div class="fold-body">
       <fieldset>
-      <legend>Title Card</legend>
-      <label class="modetoggle"><input type="checkbox" id="personalMode"> This is a personal project <span class="hint">— hides Classroom/Grade/Unit; a project name and this week's focus are required instead</span></label>
+      <div class="idline" id="idLine" hidden><span class="id-text"></span><button type="button" class="id-edit">Edit</button></div>
+      <div id="idFields">
       <div class="row">
         <div><label>First name<input type="text" id="firstName" placeholder="Ada"></label></div>
         <div><label>Last name<input type="text" id="lastName" placeholder="Lovelace"></label></div>
+        <div id="gradeField"><label>Grade
+          <select id="grade">
+            <option value="">Select...</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+          </select></label></div>
       </div>
-      <div id="schoolFields">
-      <label>Grade
-        <select id="grade">
-          <option value="">Select...</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-          <option value="11">11</option>
-          <option value="12">12</option>
-        </select>
-      </label>
+      </div>
+      <label class="modetoggle"><input type="checkbox" id="personalMode"> Personal project <span class="hint tips-only">— hides Classroom/Grade/Unit; a project name and this week's focus are required instead</span></label>
       <div id="clsUnitFields">
       <div class="row">
         <div><label>Classroom
@@ -228,30 +209,30 @@
           </select></label></div>
       </div>
       </div>
-      </div>
       <label>Project name<input type="text" id="project" placeholder="Proj"></label>
       <!-- Grade 12 school posts only, and required: peer reviews are sorted into a tab per
            mentor from this (tools/peer_review_sheet.py). Asked on every post
            rather than in the hub profile because a mentor can change. -->
       <div id="mentorWrap" hidden><label>Mentor
         <select id="mentor"><option value="">Select your mentor...</option></select></label></div>
-      <label>Cover color <span class="hint">(used when no photo is added)</span></label>
-      <div class="gradpick" id="gradPick"></div>
-      <div class="grad-custom-inputs" id="gradCustom" hidden>
-        <label class="hint">Start <input type="color" id="gradFrom" value="#0ea5e9"></label>
-        <label class="hint">End <input type="color" id="gradTo" value="#1e293b"></label>
-      </div>
-      <label>Cover image <span class="hint">(optional — a strong banner photo)</span></label>
-      <div class="drop" id="coverDrop">Drag a cover image here, or click to choose</div>
-      <div class="thumbs" id="coverThumb"></div>
-      <div class="refrow" id="refCoverWrap" hidden>
-        <label class="reftoggle"><input type="checkbox" id="refCover"> Use a reference photo of this project <span class="hint">(a random one, until you have your own)</span></label>
+      <label>Cover <span class="hint tips-only">— a color, or a strong banner photo of your own (or a sample photo of this project until you have one)</span></label>
+      <div class="coverrow">
+        <div class="gradpick" id="gradPick"></div>
+        <div class="drop cover-tile" id="coverDrop" title="Drag a cover photo here, or click to choose">+ Photo</div>
+        <span class="refrow" id="refCoverWrap" hidden>
+        <label class="reftoggle" title="A random photo of this project, until you have your own"><input type="checkbox" id="refCover"> Sample photo</label>
         <span class="refnav" id="refNav" hidden>
           <button type="button" class="starter-nav" id="refPrev" title="Previous photo" aria-label="Previous photo">‹</button>
           <button type="button" class="starter-nav" id="refNext" title="Next photo" aria-label="Next photo">›</button>
           <button type="button" class="starter-nav" id="refRand" title="Random photo" aria-label="Random photo">🎲</button>
         </span>
+        </span>
       </div>
+      <div class="grad-custom-inputs" id="gradCustom" hidden>
+        <label class="hint">Start <input type="color" id="gradFrom" value="#0ea5e9"></label>
+        <label class="hint">End <input type="color" id="gradTo" value="#1e293b"></label>
+      </div>
+      <div class="thumbs" id="coverThumb"></div>
     </fieldset>
       </div>
     </details>
@@ -262,8 +243,7 @@
       <summary>Personal Reflection/Synthesis<span class="fold-note"></span></summary>
       <div class="fold-body">
       <fieldset>
-      <legend>Personal Reflection/Synthesis</legend>
-      <textarea id="reflection" style="min-height:80px" placeholder="Text here..."></textarea>
+      <textarea id="reflection" style="min-height:80px" placeholder="Write here. Wrap *key terms* in asterisks."></textarea>
       <div class="starter" id="reflection-starter"></div>
       <div class="counter" id="reflection-count"></div>
     </fieldset>
@@ -277,7 +257,7 @@
       <details class="fold" data-fold="pr-main" id="prFoldScore" open>
         <summary>📋 Weekly Performance Review<span class="fold-note"></span></summary>
         <div class="fold-body">
-          <p class="hint" style="margin:0 0 .7rem">This downloads as a <strong>second file</strong>, with your rotation post built into it. Submit it to the performance review assignment on Canvas; your mentor grades it from the link in its footer.</p>
+          <p class="hint tips-only" style="margin:0 0 .7rem">This downloads as a <strong>second file</strong>, with your rotation post built into it. Submit it to the performance review assignment on Canvas; your mentor grades it from the link in its footer.</p>
           <div class="row">
             <div><label>Week of<input type="date" id="prWeek"></label></div>
           </div>
@@ -291,7 +271,7 @@
       <details class="fold" data-fold="pr-deltas" id="prFoldDeltas" open>
         <summary>56 DELTAs — Skills<span class="fold-note"></span></summary>
         <div class="fold-body">
-          <p class="hint" style="margin:0 0 .6rem">Name a DELTA skill you demonstrated this week and describe how, in a sentence or two.</p>
+          <p class="hint tips-only" style="margin:0 0 .6rem">Name a DELTA skill you demonstrated this week and describe how, in a sentence or two.</p>
           <div id="prDeltas"></div>
           <button class="btn alt" id="prAddDelta" type="button">+ Add skill</button>
           <datalist id="prDeltaSuggestions"></datalist>
@@ -306,7 +286,7 @@
       <details class="fold" data-fold="pr-notes" open>
         <summary>Note for your mentor<span class="fold-note">optional</span></summary>
         <div class="fold-body">
-          <p class="hint" style="margin:0 0 .5rem">This appears at the end of your submission.</p>
+          <p class="hint tips-only" style="margin:0 0 .5rem">This appears at the end of your submission.</p>
           <textarea id="prNotes" placeholder="Anything you want your mentor to know about this week..."></textarea>
         </div>
       </details>
@@ -314,16 +294,18 @@
   </div>
 
   <div class="preview">
-    <div class="bar"><span>Live preview</span><span class="bar-right"><span id="size"></span><button type="button" class="btn-mini" id="refresh" title="Refresh the preview">↻ Update</button></span></div>
+    <div class="bar"><span>Live preview</span><span class="bar-right"><span id="size"></span></span></div>
     <iframe id="frame" title="Portfolio preview"></iframe>
   </div>
 </div>
 
 <script src="heic2any.min.js"></script>
-<script src="shared.js?v=21"></script>
+<script src="shared.js?v=22"></script>
 <script src="perfreview.js?v=2"></script>
-<script src="drive.js?v=8"></script>
+<script src="drive.js?v=9"></script>
 <script>
+wireChrome();   // top bar menu, tips, checklist (shared.js) -- before anything below wires starters
+let syncIdLine=()=>{};   // the Title Card's name/grade line; wired once the profile is in (below)
 const state={images:{},cover:null};
 const DRAFT_KEY="portfolioDraft";
 const FOLD_NS="weekly";
@@ -440,25 +422,23 @@ function addWeek(data={}){
   const foldBody=document.createElement("div");
   foldBody.className="fold-body";
   fs.innerHTML=`
-    <legend>Weekly Learning</legend>
     <label>This week's focus
       <input type="text" class="w-title" placeholder="Short title"></label>
     <label>Learning Moment/Challenge 1 
-      <textarea class="w-text" data-lm="1" placeholder="Text here..."></textarea></label>
+      <textarea class="w-text" data-lm="1" placeholder="Write here. Wrap *key terms* in asterisks."></textarea></label>
     <div class="starter" data-lm="1"></div>
     <div class="counter w-count" data-for="1"></div>
-    <label>Images for Moment 1 </label>
+    <label>Images</label>
     <div class="drop wdrop" data-group="g1">Drag images here, or click to choose</div>
     <div class="thumbs wthumbs" data-group="g1"></div>
     <label>Learning Moment/Challenge 2
-      <textarea class="w-text" data-lm="2" placeholder="Text here..."></textarea></label>
+      <textarea class="w-text" data-lm="2" placeholder="Write here. Wrap *key terms* in asterisks."></textarea></label>
     <div class="starter" data-lm="2"></div>
     <div class="counter w-count" data-for="2"></div>
-    <label>Images for Moment 2 </label>
+    <label>Images</label>
     <div class="drop wdrop" data-group="g2">Drag images here, or click to choose</div>
     <div class="thumbs wthumbs" data-group="g2"></div>
-    <div class="tip">💻 <strong>Want to show code?</strong> Use <a href="https://ray.so/#padding=32&amp;language=cpp&amp;theme=candy&amp;background=true&amp;darkMode=true&amp;lineNumbers=true" target="_blank" rel="noopener">ray.so</a> for generating images of code, then upload that image to one of the moments above (and caption it).</div>
-    <div class="tip green">🎬 <strong>Have a video?</strong> Convert it to a GIF with <a href="video2gif/" target="_blank" rel="noopener">video2gif</a>, then upload the GIF above — animated GIFs stay animated.</div>`;
+    <p class="drop-links">Code? Make an image of it with <a href="https://ray.so/#padding=32&amp;language=cpp&amp;theme=candy&amp;background=true&amp;darkMode=true&amp;lineNumbers=true" target="_blank" rel="noopener">ray.so</a> · Video? Turn it into a GIF with <a href="video2gif/" target="_blank" rel="noopener">video2gif</a></p>`;
   foldBody.appendChild(fs);fold.appendChild(foldBody);
   $("weeks").appendChild(fold);
   wireFolds(FOLD_NS,fold);
@@ -619,8 +599,7 @@ function renderCounter(el,base,words){
   const ok=words>=MIN_WORDS&&words<=MAX_WORDS;
   if(el){
     el.className=base+" "+(ok?"ok":words<MIN_WORDS?"lo":"hi");
-    el.textContent=words+" / 50–75 words"+(words<MIN_WORDS?` — ${MIN_WORDS-words} more to go`
-      :words>MAX_WORDS?` — ${words-MAX_WORDS} over`:" ✓");
+    el.textContent=words+" / 50–75 words"+(words>MAX_WORDS?` — ${words-MAX_WORDS} over`:words>=MIN_WORDS?" ✓":"");
   }
   return ok;
 }
@@ -659,7 +638,7 @@ function validate(){
   const mentorOK=!!$("mentor").value;
   const focusOK=!!(wk&&wk.querySelector(".w-title").value.trim());
   const kt=keyTermCount(), ktOK=kt>=MIN_KEYTERMS;
-  const row=(ok,label)=>`<div class="req ${ok?'ok':'no'}"><span class="mark">${ok?'✓':'○'}</span>${label}</div>`;
+  const r=(ok,label,fold)=>({ok,label,fold});
   // Written sections + their images. Standard (grades 9-11): all three sections required and both moments need an image.
   // Relaxed (12th grade / personal): any 2 of the 3 at 50-75 words; a partial third is fine and never blocks. An image is required only for a moment you complete.
   let writtenOK, imgsOK, writtenRows, imageRows;
@@ -667,45 +646,43 @@ function validate(){
     const done=(ok1?1:0)+(ok2?1:0)+(okR?1:0);
     writtenOK=done>=2;
     imgsOK=(!ok1||g1n>=1)&&(!ok2||g2n>=1);
-    writtenRows=row(writtenOK,`Complete at least 2 of 3 written sections at 50–75 words (now ${done}/3)`);
-    imageRows=row(imgsOK,`Add an image to each Learning Moment you complete`);
+    // Spans both sections, so it's tied to whichever one isn't done yet.
+    writtenRows=[r(writtenOK,`Complete at least 2 of 3 written sections at 50–75 words (now ${done}/3)`,(ok1&&ok2)?"reflection":"learning")];
+    imageRows=[r(imgsOK,`Add an image to each Learning Moment you complete`,"learning")];
   }else{
     writtenOK=ok1&&ok2&&okR;
     imgsOK=g1n>=1&&g2n>=1;
-    writtenRows=row(ok1,`Learning Moment 1: 50–75 words (now ${w1})`)+row(ok2,`Learning Moment 2: 50–75 words (now ${w2})`)+row(okR,`Reflection/Synthesis: 50–75 words (now ${wr})`);
-    imageRows=row(g1n>=1,`Add at least one image to Moment 1 (now ${g1n})`)+row(g2n>=1,`Add at least one image to Moment 2 (now ${g2n})`);
+    writtenRows=[r(ok1,`Learning Moment 1: 50–75 words (now ${w1})`,"learning"),r(ok2,`Learning Moment 2: 50–75 words (now ${w2})`,"learning"),r(okR,`Reflection/Synthesis: 50–75 words (now ${wr})`,"reflection")];
+    imageRows=[r(g1n>=1,`Add at least one image to Moment 1 (now ${g1n})`,"learning"),r(g2n>=1,`Add at least one image to Moment 2 (now ${g2n})`,"learning")];
   }
-  const postRows='<div class="ghead">To download your portfolio post:</div>'+
-    row(nameOK,`Enter your first and last name`)+
-    (personal
-      ? row(projectOK,`Enter a project name`)+row(focusOK,`Enter this week's focus`)
-      : row(grOK,`Choose your grade`)+(g12
-          ? row(projectOK,`Enter a project name`)+row(mentorOK,`Choose your mentor`)+row(focusOK,`Enter this week's focus`)
-          : row(clsOK,`Choose your classroom`)+row(unOK,`Choose your unit`)))+
-    writtenRows+
-    imageRows+
-    row(capOK,`Caption every image (${captioned}/${all.length} captioned)`)+
-    row(ktOK,`Highlight at least ${MIN_KEYTERMS} key terms with *asterisks* (now ${kt})`);
+  const postRows=[
+    r(nameOK,`Enter your first and last name`,"title"),
+    ...(personal
+      ? [r(projectOK,`Enter a project name`,"title"),r(focusOK,`Enter this week's focus`,"learning")]
+      : [r(grOK,`Choose your grade`,"title"),...(g12
+          ? [r(projectOK,`Enter a project name`,"title"),r(mentorOK,`Choose your mentor`,"title"),r(focusOK,`Enter this week's focus`,"learning")]
+          : [r(clsOK,`Choose your classroom`,"title"),r(unOK,`Choose your unit`,"title")])]),
+    ...writtenRows,
+    ...imageRows,
+    r(capOK,`Caption every image (${captioned}/${all.length} captioned)`,"learning"),
+    r(ktOK,`Highlight at least ${MIN_KEYTERMS} key terms with *asterisks* (now ${kt})`)];
   const metaOK=personal?(projectOK&&focusOK):(grOK&&(g12?(projectOK&&mentorOK&&focusOK):(clsOK&&unOK)));
   const ok=writtenOK&&imgsOK&&capOK&&nameOK&&metaOK&&ktOK;
-  $("download").disabled=!ok;
-  $("download").title=ok?"":"Finish the requirements above to enable download";
 
   // The two downloads are gated separately: an unfinished rubric must never
   // block the portfolio post, which is its own Canvas assignment. The review
   // additionally needs the post, because it embeds it.
-  let perfRows="";
+  const groups=[{head:"To download your portfolio post:",rows:postRows}];
   if(prIsOn()){
     const reqs=prRequirements(prCollect());
-    const perfOwnOK=reqs.every(r=>r.ok);
-    perfRows='<div class="ghead" style="margin-top:.6rem">To download your performance review:</div>'+
-      row(ok,`Finish your portfolio post above (it goes inside this file)`)+
-      reqs.map(r=>row(r.ok,r.label)).join("");
-    const perfOK=ok&&perfOwnOK;
-    $("downloadPerf").disabled=!perfOK;
-    $("downloadPerf").title=perfOK?"":"Finish the requirements above to enable download";
+    groups.push({head:"To download your performance review:",rows:[
+      r(ok,`Finish your portfolio post above (it goes inside this file)`),
+      ...reqs.map(x=>r(x.ok,x.label))]});
   }
-  $("gate").innerHTML=postRows+perfRows;
+  const missing=renderGate(groups);
+  gateButton($("download"),"Download",missing[0]);
+  if(prIsOn())gateButton($("downloadPerf"),"Download review",missing[1]);
+  syncIdLine();
   return ok;
 }
 
@@ -730,9 +707,10 @@ function postFileName(){
   return rotationPostName(collect().meta,w?w.querySelector(".w-title").value:"");
 }
 $("download").onclick=()=>{
-  if(!validate())return;
+  if(!validate()){toggleGate();return;}
   const name=postFileName(), html=buildHTML(collect());
   downloadBlob(name,html,"text/html");
+  markUnsaved(false);
   driveSavePost("rotation",name,html);
 };
 
@@ -742,11 +720,11 @@ $("download").onclick=()=>{
 // silently missing file is the worst possible failure here. Signed in to Drive,
 // the review's button files the post itself and the post's button is hidden.
 $("downloadPerf").onclick=async()=>{
-  if(!validate())return;
+  if(!validate()||$("downloadPerf").classList.contains("incomplete")){toggleGate();return;}
   const d=collect();
   if(!d.perf)return;
   const btn=$("downloadPerf"), label=btn.textContent;
-  btn.disabled=true;btn.textContent="⏳ Building…";
+  btn.disabled=true;btn.textContent="Building…";
   try{
     // The submission embeds the whole post, so its copy of the photos is
     // re-encoded smaller. The post itself keeps the originals.
@@ -757,6 +735,7 @@ $("downloadPerf").onclick=async()=>{
     const html=prBuildArtifact({meta,codes:d.perf.codes,notes:d.perf.notes,
       deltas:d.perf.deltas,portfolio});
     downloadBlob(prFileName(meta),html,"text/html");
+    markUnsaved(false);
     if(driveOn()){
       // Signed in to Drive: the review files itself, and so does the full post
       // it was built from (original photos, not the review's shrunken copies),
@@ -774,7 +753,7 @@ $("downloadPerf").onclick=async()=>{
     btn.textContent=label;validate();
   }
 };
-$("save").onclick=()=>downloadBlob(slug()+"-journal.json",JSON.stringify(collect()),"application/json");
+$("save").onclick=()=>{downloadBlob(slug()+"-journal.json",JSON.stringify(collect()),"application/json");markUnsaved(false);};
 $("loadBtn").onclick=()=>$("loadFile").click();
 function parsePortfolioHTML(txt){
   const doc=new DOMParser().parseFromString(txt,"text/html");
@@ -803,6 +782,7 @@ function openText(txt){
   const data=/^\s*[{[]/.test(txt)?JSON.parse(txt):parsePortfolioHTML(txt);
   if(!data)throw new Error("no embedded data");
   loadData(data);
+  markUnsaved(false);
 }
 $("loadFile").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -816,21 +796,22 @@ $("loadFile").onchange=e=>{
   };
   fr.readAsText(f);e.target.value="";
 };
-$("refresh").onclick=updatePreview;
 // Clear uses an inline two-click confirm instead of confirm(): native modals are
 // suppressed inside a sandboxed iframe (e.g. the Google Sites embed), so confirm()
 // silently returned false and the button did nothing. Two clicks also guard
 // against an accidental wipe now that drafts don't auto-persist across sessions.
 let clearArm=null;
-function disarmClear(){clearTimeout(clearArm);clearArm=null;const b=$("clear");b.textContent="🗑 Clear";b.classList.remove("armed");}
+function disarmClear(){clearTimeout(clearArm);clearArm=null;const b=$("clear");b.textContent="Clear post";b.classList.remove("armed");}
 $("clear").onclick=()=>{
   if(!clearArm){                                   // first click: arm, then wait for a confirming second click
-    $("clear").textContent="🗑 Click again to clear";$("clear").classList.add("armed");
+    $("clear").textContent="Click again to clear";$("clear").classList.add("armed");
     clearArm=setTimeout(disarmClear,4000);
     return;
   }
   disarmClear();
+  $("menuPop").hidden=true;
   localStorage.removeItem(DRAFT_KEY);
+  markUnsaved(false);
   driveDraftCleared();          // and the Drive copy, for a signed-in student
   // Who they are and what they're building carry over to the next post; the
   // rest starts fresh. Blanks are refilled from the hub profile.
@@ -925,7 +906,6 @@ function prApplyVisibility(){
   if(!on)return;
   prRenderRubric("prRubric","prDeltaSuggestions",prOnEdit);
   wireFolds(FOLD_NS);
-  wireFoldAll(FOLD_NS,"foldAll");
   if(!document.querySelector("#prDeltas .delta")){prAddDelta("prDeltas",null,prOnEdit);prAddDelta("prDeltas",null,prOnEdit);}
   if(!$("prWeek").value){try{$("prWeek").value=new Date().toISOString().slice(0,10);}catch(e){}}
   prUpdateScore();
@@ -943,9 +923,10 @@ function collectLight(){
 // ---- personal-project mode: hides the school fields (classroom/grade/unit) ----
 function applyFieldVisibility(){
   const personal=$("personalMode").checked, g12=$("grade").value==="12";
-  $("schoolFields").style.display=personal?"none":"";            // toggle hides grade + classroom + unit
+  $("gradeField").style.display=personal?"none":"";              // toggle hides grade + classroom + unit
   $("clsUnitFields").style.display=(personal||g12)?"none":"";    // 12th grade also drops classroom + unit
   $("mentorWrap").hidden=personal||!g12;                         // ...and adds a mentor
+  $("pageTitle").textContent=personal?"Personal post":g12?"Weekly post":"Rotation post";
   // Personal projects are deliberately ungraded — a student's own work for
   // their own site — so they never carry a performance review, even for a senior.
   prApplyVisibility();
@@ -972,13 +953,13 @@ const PROFILE_FIELDS={firstName:"first",lastName:"last",grade:"grade"};
 function hydrateProfile(){
   applyProfile(PROFILE_FIELDS);
   wireFolds(FOLD_NS);
-  wireFoldAll(FOLD_NS,"foldAll");
   applyFieldVisibility();
   fillGradeProject(schoolGrade());
   syncRefToggle();
   validate();
 }
 trackProfile(PROFILE_FIELDS);
+syncIdLine=wireIdLine({personal:()=>$("personalMode").checked});
 
 // ---- boot ----
 (function init(){
