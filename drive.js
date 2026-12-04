@@ -372,6 +372,7 @@ function driveStyles(){
 button.drive-chip{cursor:pointer}
 .drive-live .save-warn{display:none}
 button.drive-chip.warn{color:#9a3412;border-color:#fed7aa;background:#fff7ed}
+.topbar~.drive-banner,.topbar~.drive-list{margin:.5rem .9rem}
 .drive-banner{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.75rem 0;padding:.7rem .9rem;border-radius:10px;
   background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:.86rem}
 .drive-banner button{font:inherit;font-weight:600;font-size:.8rem;border-radius:8px;padding:.35rem .7rem;cursor:pointer;border:1px solid #93c5fd;background:#fff;color:#1d4ed8}
@@ -427,10 +428,12 @@ function driveTool(cfg){
   const bar=document.querySelector(".toolbar");
   if(bar){
     const open=document.createElement("button");
-    open.className="btn alt";open.type="button";open.id="driveOpen";open.textContent="☁️ Open from Drive";
+    open.className="btn alt";open.type="button";open.id="driveOpen";open.textContent="Open from Drive";
     open.onclick=driveToggleList;
+    // Right after Load, wherever that lives: the toolbar itself (onepager) or
+    // the ⋯ menu inside it (weekly, unit).
     const load=$("loadBtn");
-    if(load&&load.nextSibling)bar.insertBefore(open,load.nextSibling);else bar.appendChild(open);
+    if(load)load.after(open);else bar.appendChild(open);
     driveChip=document.createElement("span");
     bar.insertBefore(driveChip,$("autonote")||null);
   }

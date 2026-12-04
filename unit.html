@@ -12,13 +12,7 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f1f5f9}
-  header.app{background:#431407;color:#fff;padding:1.1rem 1.25rem}
-  header.app h1{margin:0;font-size:1.25rem}
-  header.app p{margin:.25rem 0 0;color:#fed7aa;font-size:.9rem}
-  .app-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-  .switch-link{flex:none;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:.82rem;font-weight:600;padding:.5rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);white-space:nowrap}
-  .switch-link:hover{background:rgba(255,255,255,.22)}
-  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;height:calc(100vh - 76px)}
+  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;height:100vh}
   .form{overflow-y:auto;padding:1.25rem;border-right:1px solid var(--border)}
   .preview{overflow:hidden;background:#fff;display:flex;flex-direction:column}
   .preview .bar{padding:.5rem .75rem;border-bottom:1px solid var(--border);font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
@@ -44,7 +38,6 @@
   .btn{background:var(--accent);color:#fff}
   .btn.alt{background:#fff;color:var(--ink);border:1px solid var(--border)}
   .btn.ghost{background:transparent;color:var(--muted);border:1px dashed var(--border)}
-  .toolbar{background:#f1f5f9;padding:.5rem 0 .75rem;display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem;border-bottom:1px solid var(--border)}
   .drop{border:2px dashed var(--border);border-radius:10px;padding:1rem;text-align:center;color:var(--muted);font-size:.85rem;cursor:pointer;background:var(--panel)}
   .drop.over{border-color:var(--accent);background:#ffedd5;color:var(--accent)}
   .drop.busy{opacity:.75;border-style:solid;color:var(--accent);cursor:progress}
@@ -61,18 +54,10 @@
   .savednote{display:inline-block;min-width:13em;min-height:1.3em;font-size:.78rem;color:var(--ok);transition:opacity .6s}
   .help{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:.6rem .75rem;font-size:.82rem;color:#9a3412;margin-bottom:1rem}
   button:disabled{opacity:.5;cursor:not-allowed}
-  .gate{border:1px solid var(--border);border-radius:8px;padding:.6rem .75rem;margin-bottom:1rem;background:#fff;font-size:.84rem}
-  .gate .ghead{font-weight:700;margin-bottom:.4rem}
-  .req{display:flex;align-items:center;gap:.45rem;padding:.15rem 0}
-  .req.ok{color:var(--ok)}
-  .req.no{color:#b91c1c}
-  .req .mark{font-weight:700}
   .counter{font-size:.78rem;font-weight:600;margin-top:.3rem;text-align:right}
   .counter.lo{color:#b91c1c}
   .counter.hi{color:#b45309}
   .counter.ok{color:var(--ok)}
-  .btn.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca}
-  .btn.danger.armed{background:#b91c1c;color:#fff;border-color:#b91c1c}
   .tip{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:.6rem .75rem;font-size:.8rem;color:#9a3412;margin:.6rem 0 .25rem}
   .tip a{color:#c2410c;font-weight:600}
   .tip.green{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
@@ -97,7 +82,17 @@
   .rub-cathead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.35rem}
   .rub-cat{font-weight:700;color:var(--ink);font-size:.9rem}
   .rub-level{flex:none;font-size:.76rem;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:.15rem .6rem;white-space:nowrap}
-  .rub-tier{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:.5rem 0 .2rem}
+  /* one collapsible row per criterion: the name and where it stands, opened
+     to check its boxes (9-11) or pick its level (12) */
+  .rub-cd{border-top:1px solid var(--border)}
+  .rub-cd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.5rem;padding:.4rem .1rem;font-size:.84rem;font-weight:600}
+  .rub-cd>summary::-webkit-details-marker{display:none}
+  .rub-cd>summary::before{content:"▸";color:var(--muted);font-size:.8em}
+  .rub-cd[open]>summary::before{content:"▾"}
+  .rub-cs{margin-left:auto;font-size:.74rem;font-weight:600;color:var(--muted);white-space:nowrap}
+  .rub-cs.set{color:var(--accent)}
+  .rub-cd .rub-crit,.rub-cd .rub-levels{padding:0 0 .5rem 1rem}
+  .rub-check .rub-tag{flex:none;font-size:.7rem;font-weight:700;color:var(--accent);min-width:1.4rem}
   .rub-check{display:flex;align-items:flex-start;gap:.45rem;font-size:.82rem;font-weight:400;margin:.18rem 0;cursor:pointer}
   .rub-check input{margin-top:.15rem;flex:none}
   .rub-comment-label{margin-top:.55rem}
@@ -106,8 +101,7 @@
      fieldset's .levels class switches between the two. */
   .rubricset.levels .rub-crit,.rubricset.levels .hint-check{display:none}
   .rubricset:not(.levels) .rub-levels,.rubricset:not(.levels) .hint-lv,.rubricset:not(.levels) .selfscore{display:none}
-  .rub-critlv{margin:.55rem 0 .7rem}
-  .rub-critname{font-size:.82rem;font-weight:700;color:var(--ink);margin-bottom:.2rem}
+  .rub-critlv{margin:0}
   .rub-lv{display:flex;align-items:flex-start;gap:.45rem;font-size:.8rem;font-weight:400;margin:.12rem 0;padding:.25rem .4rem;border:1px solid transparent;border-radius:6px;cursor:pointer}
   .rub-lv:hover{background:#fff}
   .rub-lv:has(input:checked){background:#fff;border-color:var(--accent)}
@@ -147,37 +141,31 @@
 </style>
 </head>
 <body>
-<header class="app">
-  <div class="app-head">
-    <div>
-      <h1>📙 Unit / Monthly Post Generator</h1>
-      <p>Write up your project update this unit/month, add captioned photos, and download a finished portfolio page.</p>
-    </div>
-    <a class="switch-link" href="index.html">← All tools</a>
+<div class="toolbar topbar">
+  <a class="back" href="index.html" title="All tools" aria-label="All tools">←</a>
+  <h1 id="pageTitle">Unit post</h1>
+  <span class="spacer"></span>
+  <span class="savednote" id="autonote"></span>
+  <button class="btn" id="download">Download</button>
+  <button class="menu-btn" id="menuBtn" type="button" title="More" aria-label="More">⋯</button>
+  <div class="menu-pop pop" id="menuPop" hidden>
+    <button type="button" id="save">Save draft</button>
+    <button type="button" id="loadBtn">Open draft or post</button>
+    <input type="file" id="loadFile" accept=".json,.html,.htm,application/json,text/html" hidden>
+    <hr>
+    <button type="button" id="tipsBtn">Show tips</button>
+    <button type="button" id="clear" class="danger" data-keep>Clear post</button>
   </div>
-</header>
+  <div class="gate pop" id="gate" hidden></div>
+</div>
 
 <div class="wrap">
   <div class="form">
-    <div class="toolbar">
-      <button class="btn" id="download">⬇ Download portfolio</button>
-      <button class="btn alt" id="save">💾 Save draft</button>
-      <button class="btn alt" id="loadBtn">📂 Load draft or post</button>
-      <input type="file" id="loadFile" accept=".json,.html,.htm,application/json,text/html" hidden>
-      <button class="btn ghost" id="foldAll" type="button" title="Collapse or expand every section">⊟ Collapse all</button>
-      <button class="btn danger" id="clear">🗑 Clear</button>
-      <span class="savednote" id="autonote"></span>
-    </div>
-
-    <div class="tip"><span class="save-warn">⚠️ <strong>Your work isn't saved automatically.</strong> Tap <strong>💾 Save draft</strong> before you close this page, and <strong>📂 Load draft</strong> to pick up where you left off.</span>
-    You can also use <a href="https://docs.google.com/document/d/1iV-RUj3dHnWcRVB7tMuCfEqWDeEDLgmjhzk_8CkwKcI/copy" target="_blank">this Google Doc Template</a> to draft your writing.</div>
-
-    <div class="gate" id="gate"></div>
-
-    <div class="help">
-      <strong>How this works:</strong> Write up your project's progress over <em>this unit</em> in two parts
-      (150–200 words each), add two captioned photos to each part,
-      then click <em>Download portfolio</em> and submit to Canvas.
+    <div class="help tips-only">
+      <span class="save-warn"><strong>Your work isn't saved automatically.</strong> Use <strong>Save draft</strong> in the ⋯ menu before you close this page, and <strong>Open draft or post</strong> to pick up where you left off. </span>
+      Write up your project's progress over <em>this unit</em> in two parts (150–200 words each), add two captioned photos to each part,
+      then click <em>Download</em> and submit to Canvas. Tap Download any time to see what's left.
+      You can draft in <a href="https://docs.google.com/document/d/1iV-RUj3dHnWcRVB7tMuCfEqWDeEDLgmjhzk_8CkwKcI/copy" target="_blank">this Google Doc template</a>.
       <br><strong><a href="https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms" target="_blank">Key terms:</a></strong> wrap a word in asterisks like *torque* to show it as a light-blue key term.
     </div>
 
@@ -185,12 +173,11 @@
       <summary>Title Card<span class="fold-note"></span></summary>
       <div class="fold-body">
       <fieldset>
-      <legend>Title Card</legend>
+      <div class="idline" id="idLine" hidden><span class="id-text"></span><button type="button" class="id-edit">Edit</button></div>
+      <div id="idFields">
       <div class="row">
         <div><label>First name<input type="text" id="firstName" placeholder="Ada"></label></div>
         <div><label>Last name<input type="text" id="lastName" placeholder="Lovelace"></label></div>
-      </div>
-      <div class="row">
         <div><label>Grade
           <select id="grade">
             <option value="">Select...</option>
@@ -199,6 +186,9 @@
             <option value="11">11</option>
             <option value="12">12</option>
           </select></label></div>
+      </div>
+      </div>
+      <div class="row">
         <div><label><span id="unitLabel">Unit</span>
           <select id="unit">
             <option value="">Select...</option>
@@ -211,30 +201,31 @@
             <option value="7">7</option>
             <option value="8">8</option>
           </select></label></div>
+        <div style="flex:2"><label>Project name<input type="text" id="project" placeholder="Proj"></label></div>
       </div>
-      <label>Project name<input type="text" id="project" placeholder="Proj"></label>
       <!-- Grade 12 only, and required: peer reviews are sorted into a tab per
            mentor from this (tools/peer_review_sheet.py). Asked on every post
            rather than in the hub profile because a mentor can change. -->
       <div id="mentorWrap" hidden><label>Mentor
         <select id="mentor"><option value="">Select your mentor...</option></select></label></div>
-      <label>Cover color <span class="hint">(used when no photo is added)</span></label>
-      <div class="gradpick" id="gradPick"></div>
-      <div class="grad-custom-inputs" id="gradCustom" hidden>
-        <label class="hint">Start <input type="color" id="gradFrom" value="#f97316"></label>
-        <label class="hint">End <input type="color" id="gradTo" value="#7c2d12"></label>
-      </div>
-      <label>Cover image <span class="hint">(optional — a strong banner photo)</span></label>
-      <div class="drop" id="coverDrop">Drag a cover image here, or click to choose</div>
-      <div class="thumbs" id="coverThumb"></div>
-      <div class="refrow" id="refCoverWrap" hidden>
-        <label class="reftoggle"><input type="checkbox" id="refCover"> Use a reference photo of this project <span class="hint">(a random one, until you have your own)</span></label>
+      <label>Cover <span class="hint tips-only">— a color, or a strong banner photo of your own (or a sample photo of this project until you have one)</span></label>
+      <div class="coverrow">
+        <div class="gradpick" id="gradPick"></div>
+        <div class="drop cover-tile" id="coverDrop" title="Drag a cover photo here, or click to choose">+ Photo</div>
+        <span class="refrow" id="refCoverWrap" hidden>
+        <label class="reftoggle" title="A random photo of this project, until you have your own"><input type="checkbox" id="refCover"> Sample photo</label>
         <span class="refnav" id="refNav" hidden>
           <button type="button" class="starter-nav" id="refPrev" title="Previous photo" aria-label="Previous photo">‹</button>
           <button type="button" class="starter-nav" id="refNext" title="Next photo" aria-label="Next photo">›</button>
           <button type="button" class="starter-nav" id="refRand" title="Random photo" aria-label="Random photo">🎲</button>
         </span>
+        </span>
       </div>
+      <div class="grad-custom-inputs" id="gradCustom" hidden>
+        <label class="hint">Start <input type="color" id="gradFrom" value="#f97316"></label>
+        <label class="hint">End <input type="color" id="gradTo" value="#7c2d12"></label>
+      </div>
+      <div class="thumbs" id="coverThumb"></div>
     </fieldset>
       </div>
     </details>
@@ -245,11 +236,10 @@
       <summary>Personal Reflection/Synthesis<span class="fold-note"></span></summary>
       <div class="fold-body">
       <fieldset>
-      <legend>Personal Reflection/Synthesis</legend>
-      <textarea id="reflection" style="min-height:160px" placeholder="Text here..."></textarea>
+      <textarea id="reflection" style="min-height:160px" placeholder="Write here. Wrap *key terms* in asterisks."></textarea>
       <div class="starter" id="reflection-starter"></div>
       <div class="counter" id="reflection-count"></div>
-      <label>Images <span class="hint">(optional — up to 2, each with a brief caption)</span></label>
+      <label>Images <span class="hint">optional</span></label>
       <div class="drop" id="reflDrop">Drag images here, or click to choose</div>
       <div class="thumbs" id="reflThumbs"></div>
     </fieldset>
@@ -260,20 +250,18 @@
       <summary>File Management<span class="fold-note"></span></summary>
       <div class="fold-body">
       <fieldset>
-      <legend>File Management</legend>
-      <p class="hint" style="margin:.2rem 0 .6rem">Upload two screenshots showing your work is organized: (1) your properly named and organized <strong>HTML files</strong>, and (2) your properly named and organized <strong>images</strong>. These appear in a collapsible “File Management” section at the end of your post.</p>
+      <p class="hint" style="margin:.2rem 0 .6rem">Two screenshots: your HTML files, then your images — named and organized.<span class="tips-only"> They appear in a collapsible “File Management” section at the end of your post.</span></p>
       <div class="drop" id="fmDrop">Drag your two screenshots here, or click to choose</div>
       <div class="thumbs" id="fmThumbs"></div>
     </fieldset>
       </div>
     </details>
 
-    <details class="fold" data-fold="rubric" open>
+    <details class="fold" data-fold="rubric">
       <summary>Self Grade Rubric<span class="fold-note"></span></summary>
       <div class="fold-body">
       <fieldset class="rubricset" id="rubricSet">
-      <legend id="rubricLegend">Self Grade Rubric</legend>
-      <p class="hint" id="selfHint" style="margin:.2rem 0 .6rem">Grade your own work honestly against the <a href="https://docs.google.com/spreadsheets/d/12q8aC8uSB-IFD4VvdjaDjOh84WDcHf_IXs7MYRJzaYs/edit?usp=sharing" target="_blank" rel="noopener">full unit rubric</a>. <span class="hint-check">Check the criteria that are truly met — your level is calculated automatically (Level 4 requires every Level 3 <em>and</em> Level 4 box) — and add a brief comment for each category (required).</span><span class="hint-lv">Pick the level that honestly describes your work for each criterion — the same scale your mentor grades on — and add a brief comment for each category (required). Your self-score is calculated the same way your mentor's is: each category averages its criteria, weighted Project Update 60%, Reflection 30%, File Management 10%.</span> This renders as a collapsible “Self Grade Rubric” section at the end of your post.</p>
+      <p class="hint" id="selfHint" style="margin:.2rem 0 .6rem">Grade yourself honestly against the <a href="https://docs.google.com/spreadsheets/d/12q8aC8uSB-IFD4VvdjaDjOh84WDcHf_IXs7MYRJzaYs/edit?usp=sharing" target="_blank" rel="noopener">full unit rubric</a>, and comment on each category.<span class="tips-only"> <span class="hint-check">Check the criteria that are truly met — your level is calculated automatically (Level 4 requires every Level 3 <em>and</em> Level 4 box) — and add a brief comment for each category (required).</span><span class="hint-lv">Pick the level that honestly describes your work for each criterion — the same scale your mentor grades on — and add a brief comment for each category (required). Your self-score is calculated the same way your mentor's is: each category averages its criteria, weighted Project Update 60%, Reflection 30%, File Management 10%.</span> This renders as a collapsible “Self Grade Rubric” section at the end of your post.</span></p>
       <div class="selfscore" id="selfScore"></div>
       <div id="rubricRows"></div>
     </fieldset>
@@ -284,17 +272,19 @@
   </div>
 
   <div class="preview">
-    <div class="bar"><span>Live preview</span><span class="bar-right"><span id="size"></span><button type="button" class="btn-mini" id="refresh" title="Refresh the preview">↻ Update</button></span></div>
+    <div class="bar"><span>Live preview</span><span class="bar-right"><span id="size"></span></span></div>
     <iframe id="frame" title="Portfolio preview"></iframe>
   </div>
 </div>
 
 <script src="heic2any.min.js"></script>
-<script src="shared.js?v=21"></script>
+<script src="shared.js?v=22"></script>
 <script src="unitrubric.js?v=1"></script>
-<script src="drive.js?v=8"></script>
+<script src="drive.js?v=9"></script>
 <script src="refposts.js?v=1"></script>
 <script>
+wireChrome();   // top bar menu, tips, checklist (shared.js) -- before anything below wires starters
+let syncIdLine=()=>{};   // the Title Card's name/grade line; wired once the profile is in (below)
 const state={images:{},cover:null,fileMgmt:[],reflectionImgs:[]};
 const DRAFT_KEY="unitPostDraft";
 const FOLD_NS="unit";
@@ -313,6 +303,7 @@ function applyGradeMode(){
   const sel=$("unit"), monthly=isMonthly(), prev=sel.value;
   const opts=monthly?MONTHS:UNITS;
   $("unitLabel").textContent=monthly?"Month":"Unit";
+  $("pageTitle").textContent=monthly?"Monthly post":"Unit post";
   $("mentorWrap").hidden=!monthly;
   sel.innerHTML='<option value="">Select...</option>'+opts.map(o=>`<option value="${o}">${o}</option>`).join("");
   // Keep the current selection if it's still valid; otherwise default Grade 12 to
@@ -483,21 +474,19 @@ function addWeek(data={}){
   const part=n=>`
     <div class="pu-part" data-part="${n}">
       <div class="pu-head">Project Update <span class="pu-n">— pt. ${n}</span></div>
-      <label>Subtitle <span class="hint">(optional — replaces “pt. ${n}” as the heading in your post)</span>
+      <label>Subtitle <span class="hint">optional<span class="tips-only"> — replaces “pt. ${n}” as the heading in your post</span></span>
         <input type="text" class="w-sub" data-lm="${n}" placeholder="e.g. Designing the gearbox"></label>
-      <label>Your progress <span class="hint">(${PART_MIN}–${PART_MAX} words)</span>
-        <textarea class="w-text" data-lm="${n}" placeholder="Text here..."></textarea></label>
+      <label>Your progress
+        <textarea class="w-text" data-lm="${n}" placeholder="Write here. Wrap *key terms* in asterisks."></textarea></label>
       <div class="starter" data-lm="${n}"></div>
       <div class="counter w-count" data-for="${n}"></div>
-      <label>Images for part ${n} <span class="hint">(exactly ${IMAGES_PER_PART}, each with a brief caption)</span></label>
+      <label>Images</label>
       <div class="drop wdrop" data-group="g${n}">Drag images here, or click to choose</div>
       <div class="thumbs wthumbs" data-group="g${n}"></div>
     </div>`;
   fs.innerHTML=`
-    <legend>Project Update</legend>
     ${part(1)}${part(2)}
-    <div class="tip">💻 <strong>Want to show code?</strong> Use <a href="https://ray.so/#padding=32&amp;language=cpp&amp;theme=candy&amp;background=true&amp;darkMode=true&amp;lineNumbers=true" target="_blank" rel="noopener">ray.so</a> for generating images of code, then upload that image above (and caption it).</div>
-    <div class="tip green">🎬 <strong>Have a video?</strong> Convert it to a GIF with <a href="video2gif/" target="_blank" rel="noopener">video2gif</a>, then upload the GIF above — animated GIFs stay animated.</div>`;
+    <p class="drop-links">Code? Make an image of it with <a href="https://ray.so/#padding=32&amp;language=cpp&amp;theme=candy&amp;background=true&amp;darkMode=true&amp;lineNumbers=true" target="_blank" rel="noopener">ray.so</a> · Video? Turn it into a GIF with <a href="video2gif/" target="_blank" rel="noopener">video2gif</a></p>`;
   foldBody.appendChild(fs);fold.appendChild(foldBody);
   $("weeks").appendChild(fold);
   wireFolds(FOLD_NS,fold);
@@ -739,8 +728,7 @@ function renderCounter(el,words,min,max){
     // whatever else the element carries.
     el.classList.remove("ok","lo","hi");
     el.classList.add(ok?"ok":words<min?"lo":"hi");
-    el.textContent=words+` / ${min}–${max} words`+(words<min?` — ${min-words} more to go`
-      :words>max?` — ${words-max} over`:" ✓");
+    el.textContent=words+` / ${min}–${max} words`+(words>max?` — ${words-max} over`:words>=min?" ✓":"");
   }
   return ok;
 }
@@ -772,24 +760,27 @@ function validate(){
   const nameOK=!!$("firstName").value.trim() && !!$("lastName").value.trim();
   const grOK=!!$("grade").value, unOK=!!$("unit").value, mnOK=!isMonthly()||!!$("mentor").value;
   const kt=keyTermCount(), ktOK=kt>=MIN_KEYTERMS;
-  const row=(ok,label)=>`<div class="req ${ok?'ok':'no'}"><span class="mark">${ok?'✓':'○'}</span>${label}</div>`;
-  $("gate").innerHTML='<div class="ghead">To download, finish these:</div>'+
-    row(nameOK,`Enter your first and last name`)+
-    row(grOK,`Choose your grade`)+
-    row(unOK,isMonthly()?`Choose your month`:`Choose your unit`)+
-    (isMonthly()?row(mnOK,`Choose your mentor`):"")+
-    row(ok1,`Project Update pt. 1: ${PART_MIN}–${PART_MAX} words (now ${w1})`)+
-    row(ok2,`Project Update pt. 2: ${PART_MIN}–${PART_MAX} words (now ${w2})`)+
-    row(ktOK,`Highlight at least ${MIN_KEYTERMS} key terms with *asterisks* (now ${kt})`)+
-    row(imgOK,`Add exactly ${IMAGES_PER_PART} images to each part (now ${g1n} and ${g2n})`)+
-    row(capOK,`Add a brief caption to every image (${captioned}/${all.length} captioned)`)+
-    row(okR,`Reflection/Synthesis: ${REFLECT_MIN}–${REFLECT_MAX} words (now ${wr})`)+
-    row(fmOK,`Add exactly ${FILEMGMT_IMAGES} File Management screenshots (now ${fmN})`)+
-    (levelMode()?row(lvOK,`Self Grade Rubric: pick a level for all ${UR_CRITERIA.length} criteria (${lvN}/${UR_CRITERIA.length})`):"")+
-    row(rubOK,`Self Grade Rubric: add a comment for all ${rubRows.length} categories (${rubDone}/${rubRows.length})`);
-  const ok=ok1&&ok2&&imgOK&&capOK&&okR&&fmOK&&rubOK&&lvOK&&nameOK&&grOK&&unOK&&mnOK&&ktOK;
-  $("download").disabled=!ok;
-  $("download").title=ok?"":"Finish the requirements above to enable download";
+  // Which section an uncaptioned photo is in, so that section's heading says so.
+  const capUpd=[...im.g1,...im.g2].filter(i=>i.dataUrl).every(i=>i.caption&&i.caption.trim());
+  const r=(ok,label,fold)=>({ok,label,fold});
+  const missing=renderGate([{head:"To download, finish these:",rows:[
+    r(nameOK,`Enter your first and last name`,"title"),
+    r(grOK,`Choose your grade`,"title"),
+    r(unOK,isMonthly()?`Choose your month`:`Choose your unit`,"title"),
+    ...(isMonthly()?[r(mnOK,`Choose your mentor`,"title")]:[]),
+    r(ok1,`Project Update pt. 1: ${PART_MIN}–${PART_MAX} words (now ${w1})`,"update"),
+    r(ok2,`Project Update pt. 2: ${PART_MIN}–${PART_MAX} words (now ${w2})`,"update"),
+    r(imgOK,`Add exactly ${IMAGES_PER_PART} images to each part (now ${g1n} and ${g2n})`,"update"),
+    r(capOK,`Add a brief caption to every image (${captioned}/${all.length} captioned)`,capUpd&&all.length?"reflection":"update"),
+    r(ktOK,`Highlight at least ${MIN_KEYTERMS} key terms with *asterisks* (now ${kt})`),
+    r(okR,`Reflection/Synthesis: ${REFLECT_MIN}–${REFLECT_MAX} words (now ${wr})`,"reflection"),
+    r(fmOK,`Add exactly ${FILEMGMT_IMAGES} File Management screenshots (now ${fmN})`,"filemgmt"),
+    ...(levelMode()?[r(lvOK,`Self Grade Rubric: pick a level for all ${UR_CRITERIA.length} criteria (${lvN}/${UR_CRITERIA.length})`,"rubric")]:[]),
+    r(rubOK,`Self Grade Rubric: add a comment for all ${rubRows.length} categories (${rubDone}/${rubRows.length})`,"rubric")
+  ]}]);
+  const ok=missing[0]===0;
+  gateButton($("download"),"Download",missing[0]);
+  syncIdLine();
   return ok;
 }
 
@@ -812,12 +803,13 @@ function slug(){const m=collect().meta;return ((m.student||"portfolio")+"-"+(m.m
 // all required before download, so these are always present.
 function postFileName(){return unitPostName(collect().meta);}
 $("download").onclick=()=>{
-  if(!validate())return;
+  if(!validate()){toggleGate();return;}
   const name=postFileName(), html=buildHTML(collect());
   downloadBlob(name,html,"text/html");
+  markUnsaved(false);
   driveSavePost("unit",name,html);
 };
-$("save").onclick=()=>downloadBlob(slug()+"-journal.json",JSON.stringify(collect()),"application/json");
+$("save").onclick=()=>{downloadBlob(slug()+"-journal.json",JSON.stringify(collect()),"application/json");markUnsaved(false);};
 $("loadBtn").onclick=()=>$("loadFile").click();
 function parsePortfolioHTML(txt){
   const doc=new DOMParser().parseFromString(txt,"text/html");
@@ -853,6 +845,7 @@ function openText(txt){
   const data=/^\s*[{[]/.test(txt)?JSON.parse(txt):parsePortfolioHTML(txt);
   if(!data)throw new Error("no embedded data");
   loadData(data);
+  markUnsaved(false);
 }
 $("loadFile").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -866,21 +859,22 @@ $("loadFile").onchange=e=>{
   };
   fr.readAsText(f);e.target.value="";
 };
-$("refresh").onclick=updatePreview;
 // Clear uses an inline two-click confirm instead of confirm(): native modals are
 // suppressed inside a sandboxed iframe (e.g. the Google Sites embed), so confirm()
 // silently returned false and the button did nothing. Two clicks also guard
 // against an accidental wipe now that drafts don't auto-persist across sessions.
 let clearArm=null;
-function disarmClear(){clearTimeout(clearArm);clearArm=null;const b=$("clear");b.textContent="🗑 Clear";b.classList.remove("armed");}
+function disarmClear(){clearTimeout(clearArm);clearArm=null;const b=$("clear");b.textContent="Clear post";b.classList.remove("armed");}
 $("clear").onclick=()=>{
   if(!clearArm){                                   // first click: arm, then wait for a confirming second click
-    $("clear").textContent="🗑 Click again to clear";$("clear").classList.add("armed");
+    $("clear").textContent="Click again to clear";$("clear").classList.add("armed");
     clearArm=setTimeout(disarmClear,4000);
     return;
   }
   disarmClear();
+  $("menuPop").hidden=true;
   localStorage.removeItem(DRAFT_KEY);
+  markUnsaved(false);
   driveDraftCleared();          // and the Drive copy, for a signed-in student
   // Who they are and what they're building carry over to the next post; the
   // rest starts fresh. Blanks are refilled from the hub profile.
@@ -962,27 +956,51 @@ function computeLevel(cat,cL3,cL4){
   if(cL3>0)return "Level 2";
   return "Level 1";
 }
+// Each criterion is a collapsed row showing its name and where it stands; open
+// it to check its boxes (grades 9-11: its Level 3 and Level 4 statements,
+// RUBRIC's l3[i]/l4[i]) or pick its level (grade 12). A statement that doesn't
+// line up with a criterion (File Management's second box) joins the last one.
+function rubricItems(cat){
+  const crits=UR_CRITERIA.filter(c=>c.sec===cat.key);
+  const per=crits.map(()=>[]);
+  [["l3",cat.l3],["l4",cat.l4]].forEach(([tier,items])=>items.forEach((t,i)=>
+    per[Math.min(i,per.length-1)].push({tier,text:t})));
+  return crits.map((c,i)=>({c,items:per[i]}));
+}
 function buildRubric(){
   const box=$("rubricRows");box.innerHTML="";
   RUBRIC.forEach(cat=>{
     const row=document.createElement("div");
     row.className="rubric-row";row.dataset.key=cat.key;row.dataset.label=cat.label;
-    const tier=(name,items,heading)=>items.length?`<div class="rub-tier">${heading}</div>`+items.map(t=>
-      `<label class="rub-check"><input type="checkbox" class="rub-box" data-tier="${name}" value="${esc(t)}"> ${esc(t)}</label>`).join(""):"";
     row.innerHTML=
       `<div class="rub-cathead"><span class="rub-cat">${esc(cat.label)}</span><span class="rub-level" data-level="Level 1">Level 1</span></div>`+
-      `<div class="rub-crit">`+tier("l3",cat.l3,"Level 3 criteria")+
-        tier("l4",cat.l4,cat.l3.length?"Level 4 criteria (in addition to Level 3)":"Level 4 criteria")+`</div>`+
-      `<div class="rub-levels">`+UR_CRITERIA.filter(c=>c.sec===cat.key).map(c=>
-        `<div class="rub-critlv" data-crit="${c.id}"><div class="rub-critname">${esc(c.label)}</div>`+
+      rubricItems(cat).map(({c,items})=>
+        `<details class="rub-cd" data-crit="${c.id}"><summary><span>${esc(c.label)}</span><span class="rub-cs"></span></summary>`+
+        `<div class="rub-crit">`+items.map(it=>
+          `<label class="rub-check"><input type="checkbox" class="rub-box" data-tier="${it.tier}" value="${esc(it.text)}"><span class="rub-tag">${it.tier==="l3"?"L3":"L4"}</span> <span>${esc(it.text)}</span></label>`).join("")+`</div>`+
+        `<div class="rub-levels"><div class="rub-critlv" data-crit="${c.id}">`+
         urLevelsOf(c).map(l=>`<label class="rub-lv"><input type="radio" class="rub-lvl" name="lvl_${c.id}" value="${l}"><span class="rub-lvtag">${l}</span><span>${esc(c.levels[l])}</span></label>`).join("")+
-        `</div>`).join("")+`</div>`+
+        `</div></div></details>`).join("")+
       `<label class="rub-comment-label">Comments<textarea class="rub-comment" placeholder="Explain your self-assessment for this category…"></textarea></label>`;
     box.appendChild(row);
     row.querySelectorAll(".rub-box,.rub-lvl").forEach(b=>b.addEventListener("change",()=>{updateRubricLevels();autosave();schedulePreview();validate();}));
     row.querySelector(".rub-comment").addEventListener("input",()=>{autosave();schedulePreview();validate();});
   });
   updateRubricLevels();
+}
+// The status on each criterion's collapsed row.
+function rubCritStatus(lv){
+  document.querySelectorAll(".rub-cd").forEach(d=>{
+    const el=d.querySelector(".rub-cs");
+    if(lv){
+      const r=d.querySelector(".rub-lvl:checked");
+      el.textContent=r?`Level ${r.value}`:"pick a level";el.classList.toggle("set",!!r);
+    }else{
+      const boxes=[...d.querySelectorAll(".rub-box")];
+      el.textContent=boxes.map(b=>(b.dataset.tier==="l3"?"L3":"L4")+(b.checked?" ✓":" ○")).join(" · ");
+      el.classList.toggle("set",boxes.some(b=>b.checked));
+    }
+  });
 }
 function rubCounts(row,cat){
   const boxes=[...row.querySelectorAll(".rub-box")];
@@ -1009,6 +1027,7 @@ function updateRubricLevels(){
     const lvl=lv?`${fmtScore(score.sections[cat.key])} / 4`:computeLevel(cat,cL3,cL4);
     const el=row.querySelector(".rub-level");el.textContent=lvl;el.dataset.level=lvl;
   });
+  rubCritStatus(lv);
   $("selfScore").innerHTML=`Your self-score: <strong>${fmtScore(score.overall)}</strong> / 4.00`+
     (score.overall===null?" — pick a level for every criterion to see it":"");
 }
@@ -1058,13 +1077,13 @@ const PROFILE_FIELDS={firstName:"first",lastName:"last",grade:"grade"};
 function hydrateProfile(){
   applyProfile(PROFILE_FIELDS);
   wireFolds(FOLD_NS);
-  wireFoldAll(FOLD_NS,"foldAll");
   applyGradeMode();
   fillGradeProject($("grade").value);
   syncRefToggle();
   validate();
 }
 trackProfile(PROFILE_FIELDS);
+syncIdLine=wireIdLine();
 
 // ---- boot ----
 (function init(){
