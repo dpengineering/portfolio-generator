@@ -736,6 +736,10 @@ body.unsaved:not(.drive-live) #save::after{content:" •";color:#f59e0b}
 details.fold>summary .fold-note.ok{color:var(--ok)}
 details.fold>summary .fold-note.todo{color:#b45309}
 body:not(.tips) .tips-only{display:none!important}
+.notice{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.5rem .9rem 0;padding:.6rem .85rem;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#78350f;font-size:.84rem;line-height:1.45}
+.notice .grow{flex:1;min-width:14rem}
+.notice button{font:inherit;font-weight:600;font-size:.8rem;border-radius:8px;padding:.35rem .75rem;cursor:pointer;border:1px solid #fcd34d;background:#fff;color:#92400e}
+.notice button.n-ok{background:#92400e;border-color:#92400e;color:#fff}
 .idline{display:flex;align-items:center;gap:.4rem;font-size:.9rem;font-weight:600;margin:.1rem 0 .2rem}
 .idline .id-edit{background:none;border:0;color:var(--muted);padding:.15rem .4rem;font-size:.78rem;font-weight:600;text-decoration:underline}
 .idline .id-edit:hover{color:var(--ink)}
@@ -778,6 +782,25 @@ function wireChrome(){
     if(e.key!=="Escape")return;
     if(pop)pop.hidden=true;const g=$("gate");if(g)g.hidden=true;
   });
+  showNotice();
+}
+// A one-time "what's new" note under the top bar, dismissed once per device
+// (the profile remembers NOTICE.id). For the next announcement, change the id
+// and the text; set NOTICE to null to show nothing.
+const NOTICE={id:"2026-12-minimal-ui",
+  html:"<strong>New look.</strong> <strong>Download</strong> now shows what's left. Tap it to see the list. "+
+    "<strong>Save draft</strong>, <strong>Open</strong> and <strong>Clear</strong> are in the <strong>⋯</strong> menu, and an amber dot on ⋯ means you have changes you haven't saved yet. "+
+    "The old instructions are still there under ⋯ → Show tips."};
+function showNotice(){
+  const bar=document.querySelector(".topbar");
+  if(!NOTICE||!bar||storedProfile().notice===NOTICE.id)return;
+  const n=document.createElement("div");n.className="notice";n.setAttribute("role","status");
+  n.innerHTML=`<span class="grow">${NOTICE.html}</span>`+
+    `<button type="button" class="n-tips">Show tips</button><button type="button" class="n-ok">Got it</button>`;
+  const done=()=>{saveProfile({notice:NOTICE.id});n.remove();};
+  n.querySelector(".n-ok").onclick=done;
+  n.querySelector(".n-tips").onclick=()=>{applyTips(true,true);done();};
+  bar.after(n);
 }
 function tipsOn(){const p=storedProfile();return p.tips===undefined?TIPS_DEFAULT:!!p.tips;}
 function applyTips(on,save){
