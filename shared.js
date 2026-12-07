@@ -198,7 +198,10 @@ function wireStarter(ta,bar,list,seed){
   bar._ta=ta;bar._list=list;
   bar.dataset.idx=((seed%list.length)+list.length)%list.length;
   showStarter(bar,false);
-  setStarterOpen(bar,document.body.classList.contains("tips"));
+  // Closed by default only on the minimal pages (wireChrome); the one-pager has
+  // no tips switch, so its starters stay open as before.
+  const bc=document.body.classList;
+  setStarterOpen(bar,!bc.contains("chrome")||bc.contains("tips"));
   bar.querySelector(".starter-toggle").onclick=()=>setStarterOpen(bar,!bar.classList.contains("open"));
   bar.querySelector(".starter-text").onclick=()=>{
     const item=bar._list[+bar.dataset.idx];
@@ -667,12 +670,14 @@ function warnOnce(msg){
   notify(msg,"warn");
 }
 function autosave(){
+  // At once, not in the timer: a Save or Download pressed within the debounce
+  // clears the dot, and a timer firing after it mustn't bring it back.
+  markUnsaved(true);
   clearTimeout(autoTimer);
   autoTimer=setTimeout(()=>{
     // Signed in to Google Drive (drive.js)? Queue a copy there too. Drive has no
     // 5MB ceiling, so it gets the full draft even when the browser can't hold it.
     if(typeof driveDraftChanged==="function")driveDraftChanged();
-    markUnsaved(true);
     if(tryStore(collect())){savedNote("✓ saved in this browser");return;}
     const light=(typeof collectLight==="function")?collectLight():null;
     if(light&&tryStore(light)){
@@ -699,9 +704,9 @@ function chromeStyles(){
   if(_chromeStyled)return;_chromeStyled=true;
   const st=document.createElement("style");
   st.textContent=
-`[hidden]{display:none!important}
+`body.chrome [hidden]{display:none!important}
 body.chrome{display:flex;flex-direction:column;height:100vh}
-.form label>select{display:block;width:100%;margin-top:.25rem;padding:.5rem .6rem;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink)}
+body.chrome .form label>select{display:block;width:100%;margin-top:.25rem;padding:.5rem .6rem;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink)}
 body.chrome>.wrap{flex:1;min-height:0;height:auto}
 .topbar{position:relative;z-index:20;display:flex;align-items:center;gap:.5rem;padding:.5rem .9rem;background:#fff;border-bottom:1px solid var(--border)}
 .topbar .back{color:var(--muted);text-decoration:none;font-size:1.05rem;line-height:1;padding:.35rem .5rem;border-radius:8px}
@@ -725,14 +730,14 @@ body.unsaved:not(.drive-live) #save::after{content:" •";color:#f59e0b}
 .menu-pop hr{border:0;border-top:1px solid var(--border);margin:.25rem 0;width:100%}
 .menu-pop .menu-note{font-size:.72rem;color:var(--muted);padding:.1rem .7rem .4rem}
 .gate.pop{width:min(26rem,calc(100vw - 2rem));padding:.5rem;max-height:70vh;overflow:auto;font-size:.84rem;margin:0}
-.gate .ghead{font-weight:700;margin:.25rem .35rem .3rem}
-.gate .req{display:flex;align-items:baseline;gap:.5rem;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:.3rem .35rem;font-weight:500;font-size:.84rem;cursor:default}
-.gate .req[data-fold]{cursor:pointer}
-.gate .req[data-fold]:hover{background:#f8fafc}
-.gate .req.ok{color:var(--ok)}
-.gate .req.no{color:#b91c1c}
-.gate .req .mark{font-weight:700;flex:none}
-.gate .gdone{padding:.4rem .35rem;color:var(--ok);font-weight:600}
+.gate.pop .ghead{font-weight:700;margin:.25rem .35rem .3rem}
+.gate.pop .req{display:flex;align-items:baseline;gap:.5rem;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:.3rem .35rem;font-weight:500;font-size:.84rem;cursor:default}
+.gate.pop .req[data-fold]{cursor:pointer}
+.gate.pop .req[data-fold]:hover{background:#f8fafc}
+.gate.pop .req.ok{color:var(--ok)}
+.gate.pop .req.no{color:#b91c1c}
+.gate.pop .req .mark{font-weight:700;flex:none}
+.gate.pop .gdone{padding:.4rem .35rem;color:var(--ok);font-weight:600}
 details.fold>summary .fold-note.ok{color:var(--ok)}
 details.fold>summary .fold-note.todo{color:#b45309}
 body:not(.tips) .tips-only{display:none!important}
@@ -756,7 +761,7 @@ body:not(.tips) .tips-only{display:none!important}
 .starter.open .starter-toggle{color:var(--accent);border-color:currentColor}
 .starter:not(.open) .starter-label,.starter:not(.open) .starter-text,.starter:not(.open) .starter-nav{display:none}
 .starter>.counter{margin:0 0 0 auto}
-.counter.lo{color:var(--muted)!important;font-weight:500}
+body.chrome .counter.lo{color:var(--muted)!important;font-weight:500}
 @media (max-width:820px){body.chrome{display:block;height:auto}.topbar{flex-wrap:wrap}.topbar .savednote{display:none}}`;
   document.head.appendChild(st);
 }
@@ -783,6 +788,8 @@ function wireChrome(){
     if(pop)pop.hidden=true;const g=$("gate");if(g)g.hidden=true;
   });
   showNotice();
+  // After the page script has run, so its DRAFT_KEY exists.
+  setTimeout(()=>{try{if(localStorage.getItem(unsavedKey()))markUnsaved(true);}catch(e){}},0);
 }
 // A one-time "what's new" note under the top bar, dismissed once per device
 // (the profile remembers NOTICE.id). For the next announcement, change the id
@@ -813,13 +820,20 @@ function applyTips(on,save){
 }
 // The amber dot on ⋯: there are edits since the last Save draft, download or
 // open. Only shown when not signed in to Drive (Drive keeps the draft itself).
-function markUnsaved(on){if(document.body)document.body.classList.toggle("unsaved",!!on);}
+// Kept in localStorage per tool, so a reload doesn't hide that the restored
+// draft was never saved to a file.
+const unsavedKey=()=>"dpea.unsaved."+DRAFT_KEY;
+function markUnsaved(on){
+  if(document.body)document.body.classList.toggle("unsaved",!!on);
+  try{if(on)localStorage.setItem(unsavedKey(),"1");else localStorage.removeItem(unsavedKey());}catch(e){}
+}
 
 // The download checklist. groups: [{head, rows:[{ok, label, fold}]}], where
 // fold names the section (details.fold[data-fold]) a row belongs to. Rows with
 // a fold are clickable (they open and scroll to that section) and count toward
 // that section's "N left" / ✓. Labels are the page's own text, not student
 // input. Returns the number of rows still missing, per group.
+const _gateFolds=new Set();   // sections renderGate has put a status on
 function renderGate(groups){
   const g=$("gate");if(!g)return groups.map(()=>0);
   const missing=groups.map(gr=>gr.rows.filter(r=>!r.ok).length);
@@ -829,7 +843,9 @@ function renderGate(groups){
   g.querySelectorAll(".req[data-fold]").forEach(b=>b.onclick=()=>{g.hidden=true;jumpToFold(b.dataset.fold);});
   const per={};
   groups.forEach(gr=>gr.rows.forEach(r=>{if(r.fold)per[r.fold]=(per[r.fold]||0)+(r.ok?0:1);}));
-  Object.keys(per).forEach(f=>foldStatus(document.querySelector(`details.fold[data-fold="${f}"]`),per[f]));
+  Object.keys(per).forEach(f=>{_gateFolds.add(f);foldStatus(document.querySelector(`details.fold[data-fold="${f}"]`),per[f]);});
+  // A section no row points at any more loses its old ✓ / "N left".
+  _gateFolds.forEach(f=>{if(!(f in per))foldStatus(document.querySelector(`details.fold[data-fold="${f}"]`),null);});
   return missing;
 }
 function toggleGate(){const g=$("gate");if(g){const m=$("menuPop");if(m)m.hidden=true;g.hidden=!g.hidden;}}
@@ -837,7 +853,7 @@ function toggleGate(){const g=$("gate");if(g){const m=$("menuPop");if(m)m.hidden
 // pressing it then opens the checklist (the page's click handler calls
 // toggleGate() when validate() fails) instead of being greyed out.
 function gateButton(btn,label,missing){
-  if(!btn)return;
+  if(!btn||btn.dataset.busy)return;   // mid-build (Download review): left alone until it's done
   btn.disabled=false;
   btn.classList.add("gate-btn");
   btn.classList.toggle("incomplete",missing>0);
@@ -852,8 +868,9 @@ function jumpToFold(name){
 function foldStatus(d,missing){
   if(!d)return;
   const n=d.querySelector(":scope > summary > .fold-note");if(!n)return;
-  n.textContent=missing?`${missing} left`:"✓";
-  n.classList.toggle("ok",!missing);n.classList.toggle("todo",!!missing);
+  // null: no requirement points here any more, so show nothing.
+  n.textContent=missing===null?"":missing?`${missing} left`:"✓";
+  n.classList.toggle("ok",missing===0);n.classList.toggle("todo",!!missing);
 }
 // Name and grade come from the hub profile, so the Title Card shows them as one
 // line with an Edit link instead of three fields. The fields open by

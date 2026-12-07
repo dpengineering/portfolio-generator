@@ -278,9 +278,9 @@
 </div>
 
 <script src="heic2any.min.js"></script>
-<script src="shared.js?v=24"></script>
+<script src="shared.js?v=25"></script>
 <script src="unitrubric.js?v=1"></script>
-<script src="drive.js?v=9"></script>
+<script src="drive.js?v=10"></script>
 <script src="refposts.js?v=1"></script>
 <script>
 wireChrome();   // top bar menu, tips, checklist (shared.js) -- before anything below wires starters
@@ -1007,7 +1007,10 @@ function rubCounts(row,cat){
   return {
     cL3:boxes.filter(b=>b.dataset.tier==="l3"&&b.checked).length,
     cL4:boxes.filter(b=>b.dataset.tier==="l4"&&b.checked).length,
-    met:boxes.filter(b=>b.checked).map(b=>b.value)
+    // In RUBRIC order (every Level 3, then every Level 4), as posts listed them
+    // before the boxes were grouped by criterion on the page.
+    met:(()=>{const on=new Set(boxes.filter(b=>b.checked).map(b=>b.value));
+      return [...cat.l3,...cat.l4].filter(t=>on.has(t));})()
   };
 }
 // Grade 12 self-grades per criterion (the scale mentors grade on); 9-11 check boxes.

@@ -372,7 +372,8 @@ function driveStyles(){
 button.drive-chip{cursor:pointer}
 .drive-live .save-warn{display:none}
 button.drive-chip.warn{color:#9a3412;border-color:#fed7aa;background:#fff7ed}
-.topbar~.drive-banner,.topbar~.drive-list{margin:.5rem .9rem}
+.topbar~.drive-banner,.topbar~.drive-list{margin:.5rem .9rem;flex:none}
+.topbar~.drive-list{max-height:55vh;overflow-y:auto}
 .drive-banner{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.75rem 0;padding:.7rem .9rem;border-radius:10px;
   background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:.86rem}
 .drive-banner button{font:inherit;font-weight:600;font-size:.8rem;border-radius:8px;padding:.35rem .7rem;cursor:pointer;border:1px solid #93c5fd;background:#fff;color:#1d4ed8}

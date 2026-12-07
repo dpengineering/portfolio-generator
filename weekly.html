@@ -300,9 +300,9 @@
 </div>
 
 <script src="heic2any.min.js"></script>
-<script src="shared.js?v=24"></script>
+<script src="shared.js?v=25"></script>
 <script src="perfreview.js?v=2"></script>
-<script src="drive.js?v=9"></script>
+<script src="drive.js?v=10"></script>
 <script>
 wireChrome();   // top bar menu, tips, checklist (shared.js) -- before anything below wires starters
 let syncIdLine=()=>{};   // the Title Card's name/grade line; wired once the profile is in (below)
@@ -720,11 +720,14 @@ $("download").onclick=()=>{
 // silently missing file is the worst possible failure here. Signed in to Drive,
 // the review's button files the post itself and the post's button is hidden.
 $("downloadPerf").onclick=async()=>{
+  if($("downloadPerf").dataset.busy)return;                  // already building one
   if(!validate()||$("downloadPerf").classList.contains("incomplete")){toggleGate();return;}
   const d=collect();
   if(!d.perf)return;
   const btn=$("downloadPerf"), label=btn.textContent;
-  btn.disabled=true;btn.textContent="Building…";
+  // busy: validate() runs on every edit and would otherwise re-enable the
+  // button mid-build (gateButton leaves a busy button alone).
+  btn.disabled=true;btn.dataset.busy="1";btn.textContent="Building…";
   try{
     // The submission embeds the whole post, so its copy of the photos is
     // re-encoded smaller. The post itself keeps the originals.
@@ -750,6 +753,7 @@ $("downloadPerf").onclick=async()=>{
   }catch(e){
     notify("Couldn't build the performance review: "+(e&&e.message||e),"error");
   }finally{
+    delete btn.dataset.busy;
     btn.textContent=label;validate();
   }
 };
