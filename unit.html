@@ -316,6 +316,7 @@ function applyGradeMode(){
   sel.value=opts.includes(prev)?prev:(monthly?MONTHS[new Date().getMonth()]:"");
   if($("rubricRows").children.length)updateRubricLevels();   // Grade 12 grades per criterion
   setStarterList($("reflection-starter"),reflectionPrompts());   // seniors: starters only
+  setStarterList($("overview-starter"),overviewPrompts());
 }
 
 // ===== Sentence starters — EDIT THESE LISTS FREELY ===================
@@ -382,17 +383,21 @@ function withQuestions(starters,questions){
 }
 const REFLECTION_MIXED=withQuestions(STARTERS.reflection,QUESTIONS.reflection);
 // The Overview's 💡 Ideas: starters for the big picture, alternating with
-// questions that test whether it is one.
-const OVERVIEW_PROMPTS=withQuestions([
-  "This unit my goal was to _____. I _____, and the biggest takeaways were _____ and _____.",
+// questions that test whether it is one. Seniors (monthly) get starters only,
+// worded for a month, as with the reflection.
+const overviewStarters=period=>[
+  `This ${period} my goal was to _____. I _____, and the biggest takeaways were _____ and _____.`,
   "I set out to _____ so that _____. By now I've _____, and below I explain _____ and _____.",
-  "The big step forward on my _____ this unit was _____, which came down to _____ and _____.",
-  "My project is _____. This unit I focused on _____, and the key result was _____.",
-],[
+  `The big step forward on my _____ this ${period} was _____, which came down to _____ and _____.`,
+  `My project is _____. This ${period} I focused on _____, and the key result was _____.`,
+];
+const OVERVIEW_MIXED=withQuestions(overviewStarters("unit"),[
   "If someone only read this paragraph, what should they know about your project?",
   "What did you set out to do, and where did you actually get to?",
   "What are the two main points that your Project Update parts go on to explain?",
 ]);
+const OVERVIEW_MONTHLY=overviewStarters("month");
+const overviewPrompts=()=>isMonthly()?OVERVIEW_MONTHLY:OVERVIEW_MIXED;
 const reflectionPrompts=()=>isMonthly()?STARTERS.reflection:REFLECTION_MIXED;
 // =====================================================================
 
@@ -545,7 +550,7 @@ function addWeek(data={},intro=""){
   [1,2].forEach(n=>wireStarter(fs.querySelector(`.w-text[data-lm="${n}"]`),
     fs.querySelector(`.starter[data-lm="${n}"]`),STARTERS.update,Math.floor(Math.random()*_uN)));
   fs.querySelector("#overview").value=intro||"";
-  wireStarter(fs.querySelector("#overview"),fs.querySelector("#overview-starter"),OVERVIEW_PROMPTS,Math.floor(Math.random()*OVERVIEW_PROMPTS.length));
+  {const o=overviewPrompts();wireStarter(fs.querySelector("#overview"),fs.querySelector("#overview-starter"),o,Math.floor(Math.random()*o.length));}
   renderThumbs(id);
   return id;
 }
@@ -607,7 +612,8 @@ details.filemgmt[open]>summary,details.rubric[open]>summary{border-bottom:1px so
 details.filemgmt[open]>summary::before,details.rubric[open]>summary::before{content:"▾"}
 details.filemgmt .gallery{margin-top:0}
 body[data-public="true"] details.filemgmt,body[data-public="true"] details.rubric{display:none}
-section.overview p{font-size:1.12em;line-height:1.6;border-left:3px solid var(--accent);padding-left:1rem}
+section.overview .lead{border-left:3px solid var(--accent);padding-left:1rem}
+section.overview .lead p{font-size:1.12em;line-height:1.6}
 .rub-block{margin-bottom:1.75rem}
 .rub-block:last-child{margin-bottom:.5rem}
 .rub-block h3{font-family:system-ui,sans-serif;font-size:1.1rem;color:rgb(25,25,25);margin:0 0 .5rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem}
@@ -670,7 +676,7 @@ function buildHTML(d){
   // The big picture first, as a lead paragraph. Posts from before the
   // Overview have no d.intro and simply start at pt. 1.
   const overview=(d.intro||"").trim()
-    ? `<section class="overview">\n<h2>Overview</h2>\n${paras(d.intro)}\n</section>\n\n`:"";
+    ? `<section class="overview">\n<h2>Overview</h2>\n<div class="lead">${paras(d.intro)}</div>\n</section>\n\n`:"";
   const reflImgs=(d.reflectionImgs||[]).filter(i=>i.dataUrl);
   const reflection=(d.reflection||reflImgs.length)
     ? `<section>\n<h2>Looking Back</h2>\n${d.reflection?paras(d.reflection)+"\n":""}`+

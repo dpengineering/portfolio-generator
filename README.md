@@ -75,7 +75,11 @@ the `standalone-archive` tag; restore them with
   can fold away the parts they aren't working on, with a **Collapse all** button
   in the toolbar; the choice lasts the session and a new visit starts fully
   expanded.
-- The unit post's Project Update is written in **two parts**, each with its own
+- The unit post opens with a required **Overview** (40–75 words): the big
+  picture of the update, so a reader gets the goal and key takeaways before
+  the detail. It's saved as `intro` and rides in the grading link as `o`.
+- The unit post's Project Update is written in **two parts** (130–200 words
+  each), each with its own
   pair of photos (four in total), so the finished post reads in chunks rather
   than one wall of text. Each part heads its section `Project Update — pt. N`,
   or a subtitle the student gives it instead. The reflection takes up to two
