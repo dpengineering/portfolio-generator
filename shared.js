@@ -699,7 +699,9 @@ function chromeStyles(){
   if(_chromeStyled)return;_chromeStyled=true;
   const st=document.createElement("style");
   st.textContent=
-`body.chrome{display:flex;flex-direction:column;height:100vh}
+`[hidden]{display:none!important}
+body.chrome{display:flex;flex-direction:column;height:100vh}
+.form label>select{display:block;width:100%;margin-top:.25rem;padding:.5rem .6rem;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink)}
 body.chrome>.wrap{flex:1;min-height:0;height:auto}
 .topbar{position:relative;z-index:20;display:flex;align-items:center;gap:.5rem;padding:.5rem .9rem;background:#fff;border-bottom:1px solid var(--border)}
 .topbar .back{color:var(--muted);text-decoration:none;font-size:1.05rem;line-height:1;padding:.35rem .5rem;border-radius:8px}
