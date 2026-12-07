@@ -179,7 +179,7 @@
   </div>
 </div>
 
-<script src="unitrubric.js?v=1"></script>
+<script src="unitrubric.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -274,6 +274,7 @@ function postHTML(sec,ctr){
   const p=post, im=photos||{};
   let h="";
   if(sec==="update"){
+    if(p.o)h+=`<h4>Overview</h4>`+paras(p.o);   // posts from before the Overview have none
     [1,2].forEach(n=>{
       h+=`<h4>Project Update — ${esc(p["s"+n])||"pt. "+n}</h4>`;
       h+=paras(p["t"+n])||'<p class="empty">No text.</p>';

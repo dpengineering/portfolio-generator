@@ -143,7 +143,10 @@ function urPayload(d){
   const self=urSelfLevels(d.rubric);
   const comments={};
   (d.rubric||[]).forEach(r=>{if(r.comments)comments[r.key]=r.comments;});
+  // o (the Overview) is left out when empty, so links from posts made before
+  // it existed decode exactly as they always did.
   return {v:UR_VERSION,n:m.student||"",g:m.grade||"",u:m.unit||"",p:m.project||"",
+    ...((d.intro||"").trim()?{o:d.intro}:{}),
     s1:w.sub1||"",t1:w.text1||"",f1:caps(w.images1),
     s2:w.sub2||"",t2:w.text2||"",f2:caps(w.images2),
     r:d.reflection||"",fr:caps(d.reflectionImgs),fm:(d.fileMgmt||[]).length,
