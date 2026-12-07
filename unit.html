@@ -32,6 +32,7 @@
   input[type=text],textarea{width:100%;padding:.55rem .65rem;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.9rem}
   textarea{resize:vertical;line-height:1.5}
   .w-text{min-height:200px}
+  .w-ov{min-height:90px}
   .row{display:flex;gap:.6rem;flex-wrap:wrap}
   .row>div{flex:1;min-width:140px}
   button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:.55rem .9rem;cursor:pointer}
@@ -163,7 +164,7 @@
   <div class="form">
     <div class="help tips-only">
       <span class="save-warn"><strong>Your work isn't saved automatically.</strong> Use <strong>Save draft</strong> in the ⋯ menu before you close this page, and <strong>Open draft or post</strong> to pick up where you left off. </span>
-      Write up your project's progress over <em>this unit</em> in two parts (150–200 words each), add two captioned photos to each part,
+      Open with a short Overview of the big picture (40–75 words), then write up your project's progress over <em>this unit</em> in two parts (150–200 words each), add two captioned photos to each part,
       then click <em>Download</em> and submit to Canvas. Tap Download any time to see what's left.
       You can draft in <a href="https://docs.google.com/document/d/1iV-RUj3dHnWcRVB7tMuCfEqWDeEDLgmjhzk_8CkwKcI/copy" target="_blank">this Google Doc template</a>.
       <br><strong><a href="https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms" target="_blank">Key terms:</a></strong> wrap a word in asterisks like *torque* to show it as a light-blue key term.
@@ -279,7 +280,7 @@
 
 <script src="heic2any.min.js"></script>
 <script src="shared.js?v=25"></script>
-<script src="unitrubric.js?v=1"></script>
+<script src="unitrubric.js?v=2"></script>
 <script src="drive.js?v=10"></script>
 <script src="refposts.js?v=1"></script>
 <script>
@@ -376,6 +377,18 @@ function withQuestions(starters,questions){
   return out;
 }
 const REFLECTION_MIXED=withQuestions(STARTERS.reflection,QUESTIONS.reflection);
+// The Overview's 💡 Ideas: starters for the big picture, alternating with
+// questions that test whether it is one.
+const OVERVIEW_PROMPTS=withQuestions([
+  "This unit my goal was to _____. I _____, and the biggest takeaways were _____ and _____.",
+  "I set out to _____ so that _____. By now I've _____, and below I explain _____ and _____.",
+  "The big step forward on my _____ this unit was _____, which came down to _____ and _____.",
+  "My project is _____. This unit I focused on _____, and the key result was _____.",
+],[
+  "If someone only read this paragraph, what should they know about your project?",
+  "What did you set out to do, and where did you actually get to?",
+  "What are the two main points that your Project Update parts go on to explain?",
+]);
 const reflectionPrompts=()=>isMonthly()?STARTERS.reflection:REFLECTION_MIXED;
 // =====================================================================
 
@@ -451,7 +464,7 @@ function renderReflectionImgs(){
 }
 
 // ---- weeks ----
-function addWeek(data={}){
+function addWeek(data={},intro=""){
   const id=uid();
   const mapImgs=a=>(a||[]).map(i=>({name:i.name||"",caption:i.caption||"",dataUrl:i.dataUrl}));
   state.images[id]={
@@ -484,8 +497,21 @@ function addWeek(data={}){
       <div class="drop wdrop" data-group="g${n}">Drag images here, or click to choose</div>
       <div class="thumbs wthumbs" data-group="g${n}"></div>
     </div>`;
+  // The Overview opens the update: the big picture in a few sentences, so a
+  // reader knows the goal and the key takeaways before the two parts explain
+  // them. Students were jumping straight into detail. It's post-level data
+  // (d.intro), not part of the week, but lives in this card so it sits at the
+  // top of the Project Update section.
+  const overview=`
+    <div class="pu-part pu-ov" data-part="ov">
+      <div class="pu-head">Overview</div>
+      <p class="hint tips-only" style="margin:0 0 .3rem">Your elevator pitch, in 2–3 sentences: what you set out to do this unit (or month), where you got to, and the key takeaways that the two parts below explain. It opens your post.</p>
+      <textarea class="w-ov" id="overview" placeholder="The big picture: your goal, where you got to, and the key takeaways."></textarea>
+      <div class="starter" id="overview-starter"></div>
+      <div class="counter" id="overview-count"></div>
+    </div>`;
   fs.innerHTML=`
-    ${part(1)}${part(2)}
+    ${overview}${part(1)}${part(2)}
     <p class="drop-links">Code? Make an image of it with <a href="https://ray.so/#padding=32&amp;language=cpp&amp;theme=candy&amp;background=true&amp;darkMode=true&amp;lineNumbers=true" target="_blank" rel="noopener">ray.so</a> · Video? Turn it into a GIF with <a href="video2gif/" target="_blank" rel="noopener">video2gif</a></p>`;
   foldBody.appendChild(fs);fold.appendChild(foldBody);
   $("weeks").appendChild(fold);
@@ -514,6 +540,8 @@ function addWeek(data={}){
   const _uN=STARTERS.update.length;
   [1,2].forEach(n=>wireStarter(fs.querySelector(`.w-text[data-lm="${n}"]`),
     fs.querySelector(`.starter[data-lm="${n}"]`),STARTERS.update,Math.floor(Math.random()*_uN)));
+  fs.querySelector("#overview").value=intro||"";
+  wireStarter(fs.querySelector("#overview"),fs.querySelector("#overview-starter"),OVERVIEW_PROMPTS,Math.floor(Math.random()*OVERVIEW_PROMPTS.length));
   renderThumbs(id);
   return id;
 }
@@ -555,6 +583,7 @@ function collect(){
         images2:m(im.g2)
       };
     }),
+    intro:$("overview")?$("overview").value:"",
     reflection:val("reflection"),
     reflectionImgs:state.reflectionImgs.map(i=>({name:i.name,caption:i.caption,dataUrl:i.dataUrl})),
     fileMgmt:state.fileMgmt.map(i=>({name:i.name,caption:i.caption,dataUrl:i.dataUrl})),
@@ -574,6 +603,7 @@ details.filemgmt[open]>summary,details.rubric[open]>summary{border-bottom:1px so
 details.filemgmt[open]>summary::before,details.rubric[open]>summary::before{content:"▾"}
 details.filemgmt .gallery{margin-top:0}
 body[data-public="true"] details.filemgmt,body[data-public="true"] details.rubric{display:none}
+section.overview p{font-size:1.12em;line-height:1.6;border-left:3px solid var(--accent);padding-left:1rem}
 .rub-block{margin-bottom:1.75rem}
 .rub-block:last-child{margin-bottom:.5rem}
 .rub-block h3{font-family:system-ui,sans-serif;font-size:1.1rem;color:rgb(25,25,25);margin:0 0 .5rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem}
@@ -633,6 +663,10 @@ function buildHTML(d){
     html+="</section>";
     return html;
   }).filter(Boolean).join("\n\n")).join("\n\n");
+  // The big picture first, as a lead paragraph. Posts from before the
+  // Overview have no d.intro and simply start at pt. 1.
+  const overview=(d.intro||"").trim()
+    ? `<section class="overview">\n<h2>Overview</h2>\n${paras(d.intro)}\n</section>\n\n`:"";
   const reflImgs=(d.reflectionImgs||[]).filter(i=>i.dataUrl);
   const reflection=(d.reflection||reflImgs.length)
     ? `<section>\n<h2>Looking Back</h2>\n${d.reflection?paras(d.reflection)+"\n":""}`+
@@ -668,7 +702,7 @@ function buildHTML(d){
   // Embedded editable state so this page can be re-opened in the generator.
   // Photos are omitted here (they're already inline above) to avoid doubling
   // the file size; they're recovered from the rendered <img> tags on load.
-  const editData={v:3,meta:d.meta,reflection:d.reflection,weeks:d.weeks.map(w=>({
+  const editData={v:3,meta:d.meta,intro:d.intro||"",reflection:d.reflection,weeks:d.weeks.map(w=>({
     text1:w.text1,sub1:w.sub1,
     images1:(w.images1||[]).map(i=>({name:i.name,caption:i.caption})),
     text2:w.text2,sub2:w.sub2,
@@ -688,7 +722,7 @@ function buildHTML(d){
 <body data-public="${d.publicView?'true':'false'}">
 ${coverHeader(d,name,sub)}
 <main>
-${sections||"<p>Fill in your project update to see your portfolio here.</p>"}
+${overview}${sections||(overview?"":"<p>Fill in your project update to see your portfolio here.</p>")}
 ${reflection}
 ${fileMgmt}
 ${rubric}
@@ -701,6 +735,7 @@ ${rubric}
 
 // ---- requirements before download ----
 const REFLECT_MIN=200, REFLECT_MAX=250, MIN_KEYTERMS=5;
+const OVERVIEW_MIN=40, OVERVIEW_MAX=75;   // an elevator pitch, not a third part
 const REFLECT_IMAGES=2;        // optional, so this is a ceiling and not a target
 const FILEMGMT_IMAGES=2;
 function theWeek(){return document.querySelector(".week");}
@@ -715,6 +750,7 @@ function groupImgs(){
 function keyTermCount(){
   const re=/\*(\S(?:[^*\n]*\S)?)\*/g, wk=theWeek();
   const texts=[
+    $("overview")?$("overview").value:"",
     wk?wk.querySelector('.w-text[data-lm="1"]').value:"",
     wk?wk.querySelector('.w-text[data-lm="2"]').value:"",
     $("reflection").value
@@ -738,7 +774,7 @@ function renderCounter(el,words,min,max){
 const termBank=wireKeyTermBank({
   panel:document.querySelector(".help"),
   grade:()=>$("grade").value, unit:()=>$("unit").value,
-  boxes:()=>[...document.querySelectorAll(".w-text"),$("reflection")]
+  boxes:()=>[...document.querySelectorAll(".w-ov,.w-text"),$("reflection")]
 });
 function validate(){
   termBank.update();
@@ -747,6 +783,8 @@ function validate(){
   const ok1=renderCounter(wk&&wk.querySelector('.w-count[data-for="1"]'),w1,PART_MIN,PART_MAX);
   const ok2=renderCounter(wk&&wk.querySelector('.w-count[data-for="2"]'),w2,PART_MIN,PART_MAX);
   const okR=renderCounter($("reflection-count"),wr,REFLECT_MIN,REFLECT_MAX);
+  const wo=countWords($("overview")?$("overview").value:"");
+  const okO=renderCounter($("overview-count"),wo,OVERVIEW_MIN,OVERVIEW_MAX);
   const im=groupImgs();
   const g1n=im.g1.filter(i=>i.dataUrl).length, g2n=im.g2.filter(i=>i.dataUrl).length;
   const all=[...im.g1,...im.g2,...state.reflectionImgs].filter(i=>i.dataUrl);
@@ -768,6 +806,7 @@ function validate(){
     r(grOK,`Choose your grade`,"title"),
     r(unOK,isMonthly()?`Choose your month`:`Choose your unit`,"title"),
     ...(isMonthly()?[r(mnOK,`Choose your mentor`,"title")]:[]),
+    r(okO,`Overview: ${OVERVIEW_MIN}–${OVERVIEW_MAX} words (now ${wo})`,"update"),
     r(ok1,`Project Update pt. 1: ${PART_MIN}–${PART_MAX} words (now ${w1})`,"update"),
     r(ok2,`Project Update pt. 2: ${PART_MIN}–${PART_MAX} words (now ${w2})`,"update"),
     r(imgOK,`Add exactly ${IMAGES_PER_PART} images to each part (now ${g1n} and ${g2n})`,"update"),
@@ -920,7 +959,7 @@ function loadData(d){
   renderFileMgmt();
   setRubric(d.rubric);
   $("weeks").innerHTML="";state.images={};
-  addWeek((d.weeks&&d.weeks[0])||{});
+  addWeek((d.weeks&&d.weeks[0])||{},d.intro);
   updatePreview();
 }
 
