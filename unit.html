@@ -164,7 +164,7 @@
   <div class="form">
     <div class="help tips-only">
       <span class="save-warn"><strong>Your work isn't saved automatically.</strong> Use <strong>Save draft</strong> in the ⋯ menu before you close this page, and <strong>Open draft or post</strong> to pick up where you left off. </span>
-      Open with a short Overview of the big picture (40–75 words), then write up your project's progress over <em>this unit</em> in two parts (150–200 words each), add two captioned photos to each part,
+      Open with a short Overview of the big picture (40–75 words), then write up your project's progress over <em>this unit</em> in two parts (130–165 words each), add two captioned photos to each part,
       then click <em>Download</em> and submit to Canvas. Tap Download any time to see what's left.
       You can draft in <a href="https://docs.google.com/document/d/1iV-RUj3dHnWcRVB7tMuCfEqWDeEDLgmjhzk_8CkwKcI/copy" target="_blank">this Google Doc template</a>.
       <br><strong><a href="https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms" target="_blank">Key terms:</a></strong> wrap a word in asterisks like *torque* to show it as a light-blue key term.
@@ -290,8 +290,10 @@ const state={images:{},cover:null,fileMgmt:[],reflectionImgs:[]};
 const DRAFT_KEY="unitPostDraft";
 const FOLD_NS="unit";
 // The project update is written in two parts. The old single box was 300-400
-// words with 4 images; the halves keep that total.
-const PART_MIN=150, PART_MAX=200, IMAGES_PER_PART=2;
+// words with 4 images. The Overview (40-75, see OVERVIEW_MIN) now opens it, so
+// the parts gave up the difference: Overview + both parts = 300-405, about
+// the same total as before, instead of a blindside of 40-75 extra words.
+const PART_MIN=130, PART_MAX=165, IMAGES_PER_PART=2;
 const DEFAULT_GRAD="orange";
 
 // 12th graders post monthly instead of per unit, so the "Unit" picker becomes a
