@@ -88,7 +88,7 @@ def api(base, token, path, params=None, method="GET", data=None):
     url = base.rstrip("/") + path
     if params:
         url += "?" + urllib.parse.urlencode(params, doseq=True)
-    body = urllib.parse.urlencode(data).encode() if data else None
+    body = urllib.parse.urlencode(data, doseq=True).encode() if data else None  # doseq: lists as a[]=1&a[]=2
     req = urllib.request.Request(url, data=body, method=method)
     req.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
