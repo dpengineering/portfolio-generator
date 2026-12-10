@@ -5,7 +5,7 @@
     "10": "https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms/10th-grade-key-terms",
     "11": "https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms/11th-grade-key-terms"
   },
-  "updated": "2026-11-21T10:05:31Z",
+  "updated": "2026-12-10T10:07:23Z",
   "keepCase": [
     "Arduino",
     "Bessel",
@@ -1220,7 +1220,10 @@
             "Tapped hole",
             "End cut",
             "Profile cut",
-            "Square or Squaring or Squared"
+            "Square or Squaring or Squared",
+            "Bearing or Bearing Fit",
+            "Turning down diameter",
+            "Destructive Z Zero (on a lathe!)"
           ]
         }
       },
