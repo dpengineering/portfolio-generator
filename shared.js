@@ -346,6 +346,19 @@ function wireKeyTermBank(opts){
     el.classList.remove("kt-collapsed");
     el.innerHTML=`<div class="kt-head"><strong>📚 Word bank</strong><span class="kt-sub">${esc(msg)}</span></div>`;
   }
+  function findandreplace(data,target){//the text data it will use, the usage array for the locations of all the keyterms and the target replacement
+    let dataparseing=data.toLowerCase();//make sure target is prenormalized, data, no one cares
+    target=target.toLowerCase();
+    //let shift=0;
+    while(dataparseing.indexOf(target)!=-1){
+      let one = (data.length-dataparseing.length)+dataparseing.indexOf(target);
+      let two = one+target.length;
+      data=data.slice(0,one)+"*"+data.slice(one,two+1)+"*"+data.slice(two+1,data.length);
+      //shift+=2;
+      dataparseing=dataparseing.slice(two+1,dataparseing.length-1);
+    }
+    return data;
+  }
   function render(g,u,rots,bank){
     const multi=!opts.rotation;
     if(!rots.includes(tab))tab=rots[0];
@@ -378,7 +391,17 @@ function wireKeyTermBank(opts){
       b.onclick=()=>{
         const ta=last&&document.contains(last)&&!last.readOnly?last:null;
         if(!ta){notify("Tap in the box you're writing in first, then tap a term.","info");return;}
-        ktInsert(ta,ktVariants(list.terms[+b.dataset.i])[0]);
+        if(true){//disable for debugging
+          const usagedata = usage();
+          if(!isSaid(list.terms[+b.dataset.i],usagedata)){
+            ktInsert(ta,ktVariants(list.terms[+b.dataset.i])[0]);
+          }
+          else{
+            opts.boxes().forEach(t=>{findandreplace(t.value, list.terms[+b.dataset.i]);box.dispatchEvent(new Event("input",{bubbles:true})});
+            
+            
+          }
+        }
       };
     });
   }
