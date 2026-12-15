@@ -5,7 +5,7 @@
     "10": "https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms/10th-grade-key-terms",
     "11": "https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms/11th-grade-key-terms"
   },
-  "updated": "2026-12-10T10:07:23Z",
+  "updated": "2026-12-15T04:23:14Z",
   "keepCase": [
     "Arduino",
     "Bessel",
@@ -746,14 +746,13 @@
         },
         "Physics": {
           "terms": [
-            "Combination Circuits",
+            "Capacitor",
+            "555 Timer",
+            "Transistor",
             "Node",
-            "Branch",
-            "Anode and Cathode",
-            "Semi Conductor",
-            "Wire Bond",
-            "Forward Voltage",
-            "Forward Current"
+            "Push button",
+            "Photoresistor",
+            "Time constant"
           ]
         },
         "Machine Shop": {
@@ -1200,7 +1199,7 @@
         "Physics": {
           "terms": [
             "Transistor",
-            "Phototransistor",
+            "Photoresistor",
             "CNY70 Sensor",
             "Emitter",
             "Detector",
@@ -1223,7 +1222,7 @@
             "Square or Squaring or Squared",
             "Bearing or Bearing Fit",
             "Turning down diameter",
-            "Destructive Z Zero (on a lathe!)"
+            "Destructive Z Zero"
           ]
         }
       },

@@ -52,9 +52,15 @@
     "to": "4-40, 6-32, 8-32",
     "decided": "2026-10-29"
   },
-  "11.3 Computer Lab: AI Chatbot": {
-    "action": "keep",
-    "decided": "2026-10-29"
+  "11.3 Machine Shop: Destructive Z Zero (on a lathe!)": {
+    "action": "fix",
+    "to": "Destructive Z Zero",
+    "decided": "2026-12-14"
+  },
+  "11.3 Physics: Phototransistor": {
+    "action": "fix",
+    "to": "Photoresistor",
+    "decided": "2026-12-14"
   },
   "11.4 Machine Shop: 4-40, 6-32, 8-32 (Know what they are!)": {
     "action": "fix",
