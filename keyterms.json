@@ -1199,7 +1199,7 @@
         "Physics": {
           "terms": [
             "Transistor",
-            "Photoresistor",
+            "Phototransistor",
             "CNY70 Sensor",
             "Emitter",
             "Detector",
