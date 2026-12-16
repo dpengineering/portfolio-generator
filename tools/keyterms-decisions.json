@@ -58,9 +58,8 @@
     "decided": "2026-12-14"
   },
   "11.3 Physics: Phototransistor": {
-    "action": "fix",
-    "to": "Photoresistor",
-    "decided": "2026-12-14"
+    "action": "keep",
+    "decided": "2026-12-16"
   },
   "11.4 Machine Shop: 4-40, 6-32, 8-32 (Know what they are!)": {
     "action": "fix",
