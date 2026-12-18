@@ -5,7 +5,7 @@
     "10": "https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms/10th-grade-key-terms",
     "11": "https://sites.google.com/dpengineering.org/dpea-portfolios/key-terms/11th-grade-key-terms"
   },
-  "updated": "2026-12-17T10:05:08Z",
+  "updated": "2026-12-18T10:04:52Z",
   "keepCase": [
     "Arduino",
     "Bessel",
@@ -699,12 +699,14 @@
         },
         "Machine Shop": {
           "terms": [
-            "top plate ledges",
-            "destructive Y zero",
-            "calipers",
-            "ball end mill",
-            "spotting",
-            "friction"
+            "Top Plate Ledges",
+            "Combination Cut",
+            "Destructive Y Zero",
+            "Calipers",
+            "Ball End Mill",
+            "Spotting",
+            "Friction or Friction fit",
+            "Stress concentration"
           ]
         }
       },
