@@ -44,7 +44,8 @@ const DRIVE_ROOT_NAME="DPEA Portfolio Data";
 const DRIVE_FOLDERS={drafts:"Drafts",photos:"Photos",
   rotation:"Rotation Posts",unit:"Unit Posts",                                 // grades 9-11
   weekly:"Weekly Posts",monthly:"Monthly Posts",perf:"Performance Reviews",   // grade 12
-  onepager:"One-Pagers"};
+  onepager:"One-Pagers",
+  review:"Review Docs"};                                                       // Google Docs copies for peer comments
 // Made at sign-in: the folders this student's grade uses. Any other folder is
 // made the first time something is saved to it -- a senior's first one-pager,
 // or a post from an earlier grade added with Add earlier work -- so nobody sees
@@ -409,6 +410,8 @@ function driveWhen(iso){
 //   collect:   () => draft object (the page's collect())
 //   openText:  (text) => opens a .json draft or a downloaded .html post; throws if it can't
 //   ownCover:  () => true when the post's cover is the student's own photo (optional)
+//   reviewDoc: () => ({name, html}) — the post as it stands, for a Google Doc
+//              peers can comment on (optional; adds a "Google Doc for review" button)
 // }
 let driveCfg=null, driveChip=null;
 let draftDirty=false, draftTimer=null, draftBusy=false, draftLastPush=0;
@@ -437,6 +440,14 @@ function driveTool(cfg){
     if(load)load.after(open);else bar.appendChild(open);
     driveChip=document.createElement("span");
     bar.insertBefore(driveChip,$("autonote")||null);
+    if(cfg.reviewDoc){
+      const rd=document.createElement("button");
+      rd.className="btn alt";rd.type="button";rd.id="reviewDoc";rd.textContent="📝 Review Doc";
+      rd.title="Make a Google Doc of this post in Drive › Review Docs. Share it with a classmate so they can comment and suggest edits.";
+      rd.onclick=()=>driveMakeReviewDoc(rd);
+      const dl=$("download");
+      if(dl)dl.before(rd);else bar.appendChild(rd);
+    }
   }
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="hidden"&&draftDirty&&!draftHold){clearTimeout(draftTimer);drivePushDraft();}
@@ -672,6 +683,150 @@ async function driveSavePost(kind,name,html){
       ?"Your Google Drive is full, so this post wasn't saved there. Your download worked."
       :"Couldn't save this post to Drive. Your download worked.","warn");
   }
+}
+
+// ---- review docs -----------------------------------------------------------------
+// Peer review the way students already know it: a Google Doc they share, where a
+// classmate comments and suggests edits. The Doc is a copy for feedback only.
+// The student makes the changes in the generator, which stays the one place the
+// post lives. So every tap makes a NEW Doc rather than overwriting the last one,
+// which would orphan the comments already on it.
+//
+// Drive turns the upload into a Doc itself (an HTML upload with a Google Docs
+// mimeType is converted), and drive.file covers it because this site made it.
+// What goes in is a plain version of the post: headings, paragraphs, key terms in
+// bold, photos with their captions. The rubric, File Management and mentor link
+// stay out: they aren't what a peer is reviewing.
+const DRIVE_DOC_MIME="application/vnd.google-apps.document";
+const DOCS_API="https://docs.googleapis.com/v1/documents/";
+const DRIVE_DOC_IMG_MAX=1000, DRIVE_DOC_IMG_WIDTH=440;   // px: re-encoded size; size shown in the Doc
+
+// Smaller JPEG (at most 1000px) and its size, so a post with ten phone photos
+// converts quickly and the Doc stays light. GIFs and anything else pass through.
+function driveDocImage(src){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const w=img.naturalWidth,h=img.naturalHeight,scale=Math.min(1,DRIVE_DOC_IMG_MAX/Math.max(w,h)||1);
+      let out=src;
+      if(/^data:image\/(jpe?g|png|webp)/i.test(src)&&(scale<1||src.length>200000)){
+        try{
+          const c=document.createElement("canvas");
+          c.width=Math.round(w*scale);c.height=Math.round(h*scale);
+          const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);   // PNG transparency -> white, not black
+          g.drawImage(img,0,0,c.width,c.height);
+          out=c.toDataURL("image/jpeg",0.75);
+        }catch(e){}
+      }
+      res({src:out,w,h});
+    };
+    img.onerror=()=>res({src,w:0,h:0});
+    img.src=src;
+  });
+}
+
+// The post's HTML -> simple HTML that Google Docs imports cleanly. Built from the
+// finished post (like drivePostPhotos) so it works for any tool's posts.
+async function driveReviewHTML(postHtml,toolLabel){
+  const doc=new DOMParser().parseFromString(postHtml,"text/html");
+  const title=(doc.querySelector(".cover-text h1")||{}).textContent||"";
+  const sub=(doc.querySelector(".cover-text .subtitle")||{}).textContent||"";
+  const main=doc.querySelector("main")||doc.body;
+  main.querySelectorAll("details,.mentorbox,script,style").forEach(e=>e.remove());
+  // Key terms: Docs drops class-based styles, so bold them, with the post's blue as an inline highlight.
+  main.querySelectorAll("span.key").forEach(k=>{
+    const b=doc.createElement("b");b.setAttribute("style","background-color:#dbeafe");
+    b.textContent=k.textContent;k.replaceWith(b);
+  });
+  for(const fig of [...main.querySelectorAll("figure")]){
+    const img=fig.querySelector("img"), cap=fig.querySelector("figcaption");
+    const frag=doc.createDocumentFragment();
+    if(img&&img.getAttribute("src")){
+      const d=await driveDocImage(img.getAttribute("src"));
+      const p=doc.createElement("p"), im=doc.createElement("img");
+      im.setAttribute("src",d.src);
+      if(d.w&&d.h){
+        const w=Math.min(DRIVE_DOC_IMG_WIDTH,d.w), h=Math.round(d.h*w/d.w);
+        im.setAttribute("width",w);im.setAttribute("height",h);
+        im.setAttribute("style",`width:${w}px;height:${h}px`);
+      }
+      im.setAttribute("alt",img.getAttribute("alt")||"");
+      p.appendChild(im);frag.appendChild(p);
+    }
+    if(cap&&cap.textContent.trim()){
+      const p=doc.createElement("p"), i=doc.createElement("i");
+      i.textContent=cap.textContent.trim();p.appendChild(i);frag.appendChild(p);
+    }
+    fig.replaceWith(frag);
+  }
+  // Unwrap the layout-only wrappers (gallery grids, the Overview's lead box) so
+  // Docs doesn't turn them into tables.
+  main.querySelectorAll(".gallery,.lead,section").forEach(e=>e.replaceWith(...e.childNodes));
+  const when=new Date().toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body>
+<p style="color:#64748b;font-size:9pt"><i>Review copy of a ${esc(toolLabel.toLowerCase())}, made ${esc(when)}. Reviewers: comment or suggest edits right here. Author: make your changes in the ${esc(toolLabel.toLowerCase())} generator, then resolve each comment. This Doc isn't your post.</i></p>
+<h1>${esc(title)}</h1>
+${sub?`<p><b>${esc(sub)}</b></p>`:""}
+${main.innerHTML}
+</body></html>`;
+}
+
+let driveReviewBusy=false;
+async function driveMakeReviewDoc(btn){
+  if(driveReviewBusy||!driveCfg||!driveCfg.reviewDoc)return;
+  if(!driveToken()){
+    driveChipState("reconnect");
+    notify("Your Google sign-in timed out. Tap ☁️ Reconnect Drive, then try again.","warn");
+    return;
+  }
+  // Open the tab now, inside the tap: a tab opened after the upload finishes
+  // counts as a pop-up and gets blocked (always on iPad Safari).
+  let win=null;
+  try{win=window.open("","_blank");if(win)win.document.write('<p style="font:16px system-ui;padding:2rem">Making your Google Doc…</p>');}catch(e){}
+  driveReviewBusy=true;btn.disabled=true;const label=btn.textContent;btn.textContent="📝 Making Doc…";
+  try{
+    const {name,html}=driveCfg.reviewDoc();
+    const docHtml=await driveReviewHTML(html,driveCfg.label);
+    const when=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
+    const docName=`${name.replace(/\.html?$/i,"")} (review ${when})`;
+    const folderId=await driveFolder("review");
+    const f=await driveUpload(null,{name:docName,mimeType:DRIVE_DOC_MIME,parents:[folderId],
+      appProperties:{dpea:"review",tool:driveCfg.tool}},docHtml,"text/html");
+    await driveDocPageless(f.id);
+    const link=f.webViewLink||("https://docs.google.com/document/d/"+f.id+"/edit");
+    if(win&&!win.closed)win.location.href=link;
+    else driveReviewLinkToast(link);
+    notify("Made a Google Doc in Drive › Review Docs. Tap Share in the Doc to add a classmate.","info");
+  }catch(e){
+    if(win&&!win.closed)win.close();
+    if(driveLapsed(e))notify("Your Google sign-in timed out. Tap ☁️ Reconnect Drive, then try again.","warn");
+    else notify(e.reason==="storageQuotaExceeded"?"Your Google Drive is full, so the Doc wasn't made."
+      :"Couldn't make the Google Doc. Try again in a minute.","error");
+  }finally{
+    driveReviewBusy=false;btn.disabled=false;btn.textContent=label;
+  }
+}
+// Pageless reads like the web post (wide photos, no page breaks mid-figure), and
+// printing still lays it out on pages. Best effort: drive.file covers the Docs
+// API for files this site made, but the Docs API has to be enabled on the
+// Cloud project. If it isn't, or the call fails, the Doc just stays paged.
+async function driveDocPageless(id){
+  try{
+    await driveFetch(DOCS_API+id+":batchUpdate",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({requests:[{updateDocumentStyle:{
+        documentStyle:{documentFormat:{documentMode:"PAGELESS"}},fields:"documentFormat.documentMode"}}]})});
+  }catch(e){
+    if(e instanceof DriveAuthError)throw e;
+    console.warn("Review Doc left paged:",e.reason||e.message);
+  }
+}
+// When the tab couldn't be opened ahead of time: a link the student taps.
+function driveReviewLinkToast(link){
+  const t=notify("Your review Doc is ready.","info");
+  if(!t)return;
+  const a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";
+  a.textContent="Open it";a.style.marginLeft=".4rem";
+  t.firstChild.appendChild(a);
 }
 
 // ============================================================================

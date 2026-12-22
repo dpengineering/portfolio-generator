@@ -409,6 +409,7 @@ DPEA Portfolio Data/
   Monthly Posts/
   Performance Reviews/
   One-Pagers/            made with the first one-pager
+  Review Docs/           Google Docs copies of unit posts, for peer comments
 ```
 
 It's a **bonus, never a requirement.** Downloads still download and drafts still
@@ -439,6 +440,20 @@ end of its script and `driveSavePost()` after each download.
   performance review download also saves the full weekly post (original
   photos, not the review's shrunken copies) to Weekly Posts, and the separate
   Download portfolio button is hidden. Not signed in, both buttons stay.
+- **Review Docs for peer comments (unit post).** Signed in, the toolbar shows
+  **📝 Review Doc**. It turns the post as it stands (no checklist needed) into a
+  Google Doc in `Review Docs/` and opens it. The student shares it with a
+  classmate the usual way, who comments and suggests edits, as they did when
+  portfolios were Docs. The Doc is **review-only**: the author makes the changes
+  in the generator, then resolves the comments. Every tap makes a new Doc, named
+  with the date, so re-making one never wipes comments already on an older one.
+  Drive converts the upload itself (HTML sent with the Google Docs mimeType), so
+  `drive.file` still covers it. It's then switched to **pageless** through the Docs
+  API (also covered by `drive.file`; the Docs API must be enabled on the Cloud
+  project). If that call fails the Doc just stays paged. Printing still uses pages. The Doc has the headings, paragraphs, key terms
+  (bold, highlighted) and captioned photos (re-encoded to 1000px); the rubric,
+  File Management and mentor link stay out. Other tools can opt in by passing
+  `reviewDoc: () => ({name, html})` to `driveTool()`.
 - **Photos are copied out of each saved post** into `Photos/<post name>/`. They
   stay in the post too, so this doubles the storage, on purpose: students get
   photos they can find and reuse. They're read from the post's HTML (every tool
