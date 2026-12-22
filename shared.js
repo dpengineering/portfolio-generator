@@ -54,6 +54,7 @@ function notify(msg,type){
   t.querySelector(".x").onclick=kill;
   host.appendChild(t);
   setTimeout(kill,type==="error"?9000:7000);
+  return t;
 }
 
 // ---- image handling (downscale to keep file sizes sane; convert HEIC) ----

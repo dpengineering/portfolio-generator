@@ -279,9 +279,9 @@
 </div>
 
 <script src="heic2any.min.js"></script>
-<script src="shared.js?v=25"></script>
+<script src="shared.js?v=26"></script>
 <script src="unitrubric.js?v=2"></script>
-<script src="drive.js?v=10"></script>
+<script src="drive.js?v=12"></script>
 <script src="refposts.js?v=1"></script>
 <script>
 wireChrome();   // top bar menu, tips, checklist (shared.js) -- before anything below wires starters
@@ -1148,7 +1148,10 @@ syncIdLine=wireIdLine();
 // Optional: also file drafts and downloads in Google Drive (drive.js). Only
 // does anything for a student who signed in on the hub.
 driveTool({tool:"unit",label:"Unit post",draftKey:DRAFT_KEY,posts:["unit","monthly"],collect,openText,
-  ownCover:()=>!!state.cover&&!state.coverRef});
+  ownCover:()=>!!state.cover&&!state.coverRef,
+  // Peer review happens before the post is finished, so this skips the download
+  // checklist: whatever is written so far goes in the Doc.
+  reviewDoc:()=>({name:postFileName(),html:buildHTML(collect())})});
 // "My posts" in the preview pane: earlier rotation/weekly posts to look back at
 // while writing (refposts.js). The week card is replaced by Clear and Load, and
 // state.reflectionImgs is reassigned, so the slots look both up at call time.
