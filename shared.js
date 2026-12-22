@@ -130,8 +130,16 @@ function wireDrop(el,onFiles){
     try{await onFiles(files);}finally{el.classList.remove("busy");el.textContent=prev;}
   };
   el.addEventListener("click",()=>{
+    // The input must stay in the document until the student picks: iOS Safari
+    // can garbage-collect a detached input while Photos/Files/Camera is open,
+    // and then change never fires (the upload silently does nothing).
+    document.querySelectorAll("input.wdrop-picker").forEach(n=>n.remove());
     const inp=document.createElement("input");inp.type="file";inp.accept="image/*,.heic,.heif";inp.multiple=true;
-    inp.onchange=()=>run([...inp.files]);inp.click();
+    inp.className="wdrop-picker";inp.hidden=true;
+    document.body.appendChild(inp);
+    inp.addEventListener("change",()=>{const files=[...inp.files];inp.remove();run(files);});
+    inp.addEventListener("cancel",()=>inp.remove());
+    inp.click();
   });
   el.addEventListener("dragover",e=>{e.preventDefault();el.classList.add("over");});
   el.addEventListener("dragleave",()=>el.classList.remove("over"));

@@ -383,7 +383,10 @@ function attachPortfolio(txt){
 }
 (function wirePortDrop(){
   var el=$("portDrop");
-  var pick=function(){var i=document.createElement("input");i.type="file";i.accept=".html,.htm,.json";i.onchange=function(){readPort(i.files[0]);};i.click();};
+  // Kept in the document until picked: iOS Safari can garbage-collect a
+  // detached file input while the picker is open, and change never fires.
+  var pick=function(){var i=document.createElement("input");i.type="file";i.accept=".html,.htm,.json";i.hidden=true;document.body.appendChild(i);
+    i.onchange=function(){var f=i.files[0];i.remove();readPort(f);};i.addEventListener("cancel",function(){i.remove();});i.click();};
   var readPort=function(f){if(!f)return;var fr=new FileReader();fr.onload=function(){attachPortfolio(fr.result);};fr.readAsText(f);};
   el.addEventListener("click",pick);
   el.addEventListener("dragover",function(e){e.preventDefault();el.classList.add("over");});
