@@ -16,7 +16,7 @@ Usage
         --also B --status
 
     # 2. the spreadsheet. Mentors come from the posts themselves (seniors pick
-    #    one on each 12th-grade post), so point it at the unzipped submissions download:
+    #    them on each 12th-grade post), so point it at the unzipped submissions download:
     python3 tools/peer_review_sheet.py peer-review-status.json --posts ~/Downloads/submissions
 
     # posts made before the mentor field existed carry none; fill the gaps from
@@ -30,7 +30,8 @@ Usage
 
 The roster wins over a post when both name a mentor, so it's also how to correct
 one. Mentors are matched to the MENTORS list in shared.js ("Mr. Woods" ->
-"Woods"); a student with several ("Harlow, Woods") goes to the first listed.
+"Woods"); a student with several ("Harlow, Woods", or more than one picked on
+the post) is on each of their tabs.
 Students with no mentor from either land on a "No mentor" tab.
 
 A review of a partner who handed in no post is shaded and flagged ("Partner
@@ -118,8 +119,11 @@ def read_posts(folder, people):
             unmatched.append(fn)
             continue
         info = out.setdefault(uid, {})
-        if meta.get("mentor"):
-            info["mentor"] = meta["mentor"].strip()
+        # meta.mentors lists every mentor when a senior picked more than one;
+        # meta.mentor alone is the first (and, on older posts, the only) one.
+        listed = [m.strip() for m in (meta.get("mentors") or [meta.get("mentor") or ""]) if m and m.strip()]
+        if listed:
+            info["mentor"] = listed
         if meta.get("periods"):
             info["periods"] = meta["periods"]
     return out, unmatched
@@ -137,10 +141,20 @@ def known_mentors():
 MENTOR_SPLIT = re.compile(r"\s*(?:,|;|/|&|\band\b)\s*", re.I)
 
 
+def canonical_mentors(value, mentors):
+    """Every mentor in a roster cell ("Harlow, Woods"), each in the hub's spelling."""
+    out = []
+    for p in MENTOR_SPLIT.split(value.strip()):
+        if p and (m := canonical_mentor(p, mentors)) not in out:
+            out.append(m)
+    return out or [value.strip()]
+
+
 def canonical_mentor(value, mentors):
     """Match a mentor as written in a roster to the hub's spelling, if possible.
 
-    A student with more than one ("Harlow, Woods") goes to the first listed.
+    Given more than one ("Harlow, Woods"), this matches the first;
+    canonical_mentors() keeps them all.
     """
     value = next((p for p in MENTOR_SPLIT.split(value.strip()) if p), value)
     v = norm(re.sub(r"(?i)^(mr|mrs|ms|mx|dr)\.?\s+", "", value.strip()))
@@ -165,7 +179,7 @@ def read_table(path, sheet=None):
 
 
 def read_mentor_table(path, people):
-    """{canvas user id: mentor} from a roster: .csv or .xlsx.
+    """{canvas user id: [mentors]} from a roster: .csv or .xlsx.
 
     Either a  student,mentor  table (student = Canvas name, 6-digit ID or Canvas
     user id -- what --template writes), or a roster with separate first name,
@@ -174,6 +188,7 @@ def read_mentor_table(path, people):
 
     Returns (matches, unmatched names, ambiguous names, mentor values that
     aren't on the hub's MENTORS list, students listing more than one mentor).
+    A student with several mentors ("Harlow, Woods") gets all of them.
     """
     rows = read_table(path)
     head_at, cols = None, {}
@@ -223,12 +238,11 @@ def read_mentor_table(path, people):
         elif len(hits) > 1:
             ambiguous.append(who)
         else:
-            m = canonical_mentor(mentor, mentors)
-            if mentors and m not in mentors:
-                odd.add(m)
-            if len([p for p in MENTOR_SPLIT.split(mentor) if p]) > 1:
-                multi.append(f"{people[next(iter(hits))]['name']} ({mentor} -> {m})")
-            out[next(iter(hits))] = m
+            ms = canonical_mentors(mentor, mentors)
+            odd.update(m for m in ms if mentors and m not in mentors)
+            if len(ms) > 1:
+                multi.append(f"{people[next(iter(hits))]['name']} ({', '.join(ms)})")
+            out[next(iter(hits))] = ms
     return out, missed, ambiguous, sorted(odd), multi
 
 
@@ -337,7 +351,7 @@ def main():
         if odd:
             print(f"  ! not on the hub's MENTORS list (shared.js): {', '.join(odd)}")
         if multi:
-            print(f"  {len(multi)} student(s) list more than one mentor; using the first:")
+            print(f"  {len(multi)} student(s) list more than one mentor; they go on each mentor's tab:")
             for who in multi:
                 print(f"      {who}")
 
@@ -347,7 +361,7 @@ def main():
             w = csv.writer(f)
             w.writerow(["student", "mentor"])
             for uid in order:
-                w.writerow([people[uid]["name"], mentor.get(uid, "")])
+                w.writerow([people[uid]["name"], ", ".join(mentor.get(uid, []))])
         print(f"Wrote {args.template}: {len(order)} students, {sum(1 for u in order if u not in mentor)} without a mentor.")
         print("Fill in the blanks, then run again with --mentors.")
         return 0
@@ -382,9 +396,12 @@ def main():
     for r in status["reviews"]:
         wrote.setdefault(r["reviewerId"], []).append(r)
 
+    # A senior with two mentors is on both tabs. In practice the one they worked
+    # with more closely that week does the grading.
     groups = {}
     for uid in order:
-        groups.setdefault(mentor.get(uid, NO_MENTOR), []).append(uid)
+        for m in mentor.get(uid) or [NO_MENTOR]:
+            groups.setdefault(m, []).append(uid)
     names = sorted((m for m in groups if m != NO_MENTOR), key=str.lower)
     if NO_MENTOR in groups:
         names.append(NO_MENTOR)

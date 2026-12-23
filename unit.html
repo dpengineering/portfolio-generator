@@ -279,12 +279,13 @@
 </div>
 
 <script src="heic2any.min.js"></script>
-<script src="shared.js?v=26"></script>
+<script src="shared.js?v=28"></script>
 <script src="unitrubric.js?v=2"></script>
 <script src="drive.js?v=12"></script>
 <script src="refposts.js?v=1"></script>
 <script>
 wireChrome();   // top bar menu, tips, checklist (shared.js) -- before anything below wires starters
+wirePaneSwitch();   // Write · Both · Preview in the top bar (shared.js)
 let syncIdLine=()=>{};   // the Title Card's name/grade line; wired once the profile is in (below)
 const state={images:{},cover:null,fileMgmt:[],reflectionImgs:[]};
 const DRAFT_KEY="unitPostDraft";
@@ -440,6 +441,7 @@ function renderFileMgmt(){
     t.innerHTML=`<img src="${im.dataUrl}"><input type="text" placeholder="Caption (optional)..." value="${esc(im.caption)}"><button class="rm">remove</button>`;
     t.querySelector("input").addEventListener("input",e=>{im.caption=e.target.value;autosave();schedulePreview();});
     armedClick(t.querySelector(".rm"),"Click again to remove",()=>{state.fileMgmt.splice(idx,1);renderFileMgmt();autosave();updatePreview();validate();});
+    addFigMoves(t,[state.fileMgmt],idx,()=>{renderFileMgmt();autosave();updatePreview();});
     box.appendChild(t);
   });
 }
@@ -465,6 +467,7 @@ function renderReflectionImgs(){
     t.innerHTML=`<img src="${im.dataUrl}"><input type="text" placeholder="Caption..." value="${esc(im.caption)}"><button class="rm">remove</button>`;
     t.querySelector("input").addEventListener("input",e=>{im.caption=e.target.value;autosave();schedulePreview();validate();});
     armedClick(t.querySelector(".rm"),"Click again to remove",()=>{state.reflectionImgs.splice(idx,1);renderReflectionImgs();autosave();updatePreview();validate();});
+    addFigMoves(t,[state.reflectionImgs],idx,()=>{renderReflectionImgs();autosave();updatePreview();});
     box.appendChild(t);
   });
   $("reflDrop").textContent=state.reflectionImgs.length>=REFLECT_IMAGES
@@ -568,6 +571,7 @@ function renderThumbs(id){
       t.innerHTML=`<img src="${im.dataUrl}"><div class="fignum">Figure ${num}</div><input type="text" placeholder="Caption..." value="${esc(im.caption)}"><button class="rm">remove</button>`;
       t.querySelector("input").addEventListener("input",e=>{im.caption=e.target.value;autosave();schedulePreview();validate();});
       armedClick(t.querySelector(".rm"),"Click again to remove",()=>{state.images[id][g].splice(idx,1);renderThumbs(id);autosave();updatePreview();validate();});
+      addFigMoves(t,[state.images[id].g1,state.images[id].g2],num-1,()=>{renderThumbs(id);autosave();updatePreview();validate();});
       box.appendChild(t);
     });
   });
@@ -576,7 +580,7 @@ function renderThumbs(id){
 // ---- collect + build ----
 function collect(){
   return {
-    meta:{first:val("firstName"),last:val("lastName"),student:(val("firstName")+" "+val("lastName")).trim(),project:val("project"),grade:val("grade"),unit:val("unit"),...scheduleMeta(),...(isMonthly()&&val("mentor")?{mentor:val("mentor")}:{})},
+    meta:{first:val("firstName"),last:val("lastName"),student:(val("firstName")+" "+val("lastName")).trim(),project:val("project"),grade:val("grade"),unit:val("unit"),...scheduleMeta(),...(isMonthly()?mentorMeta(mentorPick?mentorPick.list():[]):{})},
     cover:state.cover||null,
     coverRef:state.coverRef||null,
     weeks:[...document.querySelectorAll(".week")].map(card=>{
@@ -958,7 +962,7 @@ function loadData(d){
   $("unit").value="";                     // drop any leftover value so applyGradeMode starts fresh (not inherited from a prior load)
   applyGradeMode();                       // set Unit/Month options (and any Grade 12 month default) to match grade
   if(d.meta?.unit)$("unit").value=d.meta.unit;   // restore a saved unit/month over the default, if the draft had one
-  $("mentor").value=MENTORS.includes(meta.mentor)?meta.mentor:"";
+  if(mentorPick)mentorPick.set(mentorsOf(meta));
   $("reflection").value=d.reflection||"";
   $("publicView").checked=!!d.publicView;
   state.cover=d.cover||null;state.coverRef=(d.cover&&d.coverRef)||null;renderCover();syncRefToggle();
@@ -989,6 +993,7 @@ function collectLight(){
 
 // autosave() now lives in shared.js (persists collect() under DRAFT_KEY)
 fillMentorSelect($("mentor"));
+var mentorPick=wireMentors($("mentor"),()=>{autosave();schedulePreview();validate();});
 ["firstName","lastName","project","grade","unit","mentor","reflection"].forEach(id=>$(id).addEventListener("input",()=>{autosave();schedulePreview();validate();}));
 $("grade").addEventListener("change",()=>{applyGradeMode();fillGradeProject($("grade").value);refGradeChanged();autosave();schedulePreview();validate();});
 wireRefCover({grade:()=>$("grade").value,onChange:()=>{renderCover();autosave();updatePreview();}});

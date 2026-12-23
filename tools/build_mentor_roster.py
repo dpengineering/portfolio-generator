@@ -35,7 +35,7 @@ to-do list. The output holds student names and IDs: mentors*.csv is gitignored.
 import argparse, csv, difflib, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from peer_review_sheet import canonical_mentor, known_mentors, norm, read_table
+from peer_review_sheet import canonical_mentors, known_mentors, norm, read_table
 
 
 def split_source(spec):
@@ -174,10 +174,13 @@ def main():
                 note = "not on the mentor sheet"
         mentor = ""
         if hit is not None:
-            mentor = canonical_mentor(groups[hit][2], mentors)
+            # several mentors stay together, "Harlow, Woods"; the sheet puts the student on each tab
+            ms = canonical_mentors(groups[hit][2], mentors)
+            mentor = ", ".join(ms)
             used.setdefault(hit, []).append(sid)
-            if mentors and mentor not in mentors:
-                note = (note + "; " if note else "") + f"{mentor!r} isn't in MENTORS (shared.js)"
+            for m in ms:
+                if mentors and m not in mentors:
+                    note = (note + "; " if note else "") + f"{m!r} isn't in MENTORS (shared.js)"
         rows.append((sid, f"{first} {last}".strip(), mentor, note))
 
     # one mentor-sheet student claimed by two IDs means one of the matches is wrong

@@ -338,7 +338,7 @@ function showGrader(){
   $("pasteUI").hidden=true;
   $("grader").hidden=false;
   $("whoName").textContent=student.n||"Student";
-  $("whoMeta").textContent=[student.w?("Week of "+student.w):"",student.m?("Mentor: "+student.m):"",student.p].filter(Boolean).join(" · ");
+  $("whoMeta").textContent=[student.w?("Week of "+student.w):"",student.m?((/,/.test(student.m)?"Mentors: ":"Mentor: ")+student.m):"",student.p].filter(Boolean).join(" · ");
   var self=computeScore(selfCodes);
   $("selfNum").textContent=self.answered===self.total?self.overall.toFixed(2):"—";
   $("notes").value=DEFAULT_NOTES;

@@ -342,7 +342,7 @@ function prGradeLink(d){
 // d: {meta:{student,week,mentor,project}, codes, notes, deltas, portfolio}
 function prBuildArtifact(d){
   var name=esc(d.meta.student||"DPEngineering Student");
-  var sub=[d.meta.week?("Week of "+d.meta.week):"",d.meta.mentor?("Mentor: "+d.meta.mentor):"",d.meta.project]
+  var sub=[d.meta.week?("Week of "+d.meta.week):"",d.meta.mentor?((/,/.test(d.meta.mentor)?"Mentors: ":"Mentor: ")+d.meta.mentor):"",d.meta.project]
     .filter(Boolean).map(esc).join(" · ");
   var self=prComputeScore(d.codes);
   var selfNum=self.answered===self.total?self.overall.toFixed(2):"—";
