@@ -329,6 +329,7 @@ function ktStyle(){
 .kt-tip{margin:.35rem 0 0;font-size:.72rem;opacity:.8}`;
   document.head.appendChild(st);
 }
+// The word bank was a student request: thanks, IK.
 // opts: {panel: the page's key terms .help element, grade(), unit(),
 //        rotation(): the classroom, or omit it to show all four as tabs,
 //        boxes(): the writing textareas a chip can type into}
@@ -417,7 +418,7 @@ function wireKeyTermBank(opts){
     const rot=opts.rotation?opts.rotation():null;
     if(!u||(opts.rotation&&!rot)){
       shown="";el.hidden=false;
-      return hint(`Pick your unit${opts.rotation?" and classroom":""} in the Title Card to see its key terms. Kudos to IK for the idea!`);
+      return hint(`Pick your unit${opts.rotation?" and classroom":""} in the Title Card to see its key terms.`);
     }
     const bank=byGrade[u]||{};
     const rots=(opts.rotation?[rot]:KT_ROTATIONS).filter(r=>bank[r]);
@@ -871,6 +872,7 @@ function gateButton(btn,label,missing){
 }
 function jumpToFold(name){
   const d=document.querySelector(`details.fold[data-fold="${name}"]`);if(!d)return;
+  if(document.body.classList.contains("pane-preview"))setPane("both");   // can't jump into a hidden form
   d.open=true;
   d.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1014,6 +1016,142 @@ function fillMentorSelect(sel,value){
 // text, so "Mr. Woods" and "woods" don't become two mentors.
 // Edit this list when the mentor roster changes.
 const MENTORS=["Abo-Shaeer","Buchanan","Gibson","Hapaz","Harlow","Ringer","Rogers","Shelton","Woods"];
+// More than one mentor on a 12th-grade post: a student request, thanks JM.
+// The page's own #mentor select stays the first (primary) mentor; this adds
+// "+ Add another mentor" under it, each extra one a select with a ✕.
+// On the post: meta.mentor is the primary, as before, so everything that reads
+// one mentor (the peer review sheet's tabs, older tools) keeps working, and
+// meta.mentors lists them all when there's more than one.
+// Returns {list(), set(names)}; onChange runs after any change.
+function wireMentors(sel,onChange){
+  mentorStyles();
+  const host=sel.closest("label").parentNode;
+  const box=document.createElement("div");box.className="mentor-more";
+  const add=document.createElement("button");add.type="button";add.className="mentor-add";add.textContent="+ Add another mentor";
+  host.appendChild(box);host.appendChild(add);
+  const extras=()=>[...box.querySelectorAll("select")];
+  const list=()=>[...new Set([sel,...extras()].map(s=>s.value).filter(Boolean))];
+  const sync=()=>{add.hidden=!sel.value||extras().length>=MENTORS.length-1;};
+  function row(value){
+    const r=document.createElement("div");r.className="mentor-row";
+    const s2=document.createElement("select");s2.setAttribute("aria-label","Another mentor");
+    s2.add(new Option("Select another mentor...",""));fillMentorSelect(s2,value);
+    const x=document.createElement("button");x.type="button";x.className="mentor-x";x.textContent="✕";
+    x.title="Remove this mentor";x.setAttribute("aria-label","Remove this mentor");
+    s2.addEventListener("change",onChange);
+    x.onclick=()=>{r.remove();sync();onChange();};
+    r.append(s2,x);box.appendChild(r);
+    return s2;
+  }
+  add.onclick=()=>{row("").focus();sync();};
+  sel.addEventListener("change",sync);
+  function set(names){
+    const ok=(names||[]).filter(n=>MENTORS.includes(n));
+    sel.value=ok[0]||"";box.innerHTML="";
+    ok.slice(1).forEach(n=>row(n));
+    sync();
+  }
+  sync();
+  return {list,set};
+}
+// What a post's meta says about its mentors, for collect().
+function mentorMeta(list){
+  return list.length?{mentor:list[0],...(list.length>1?{mentors:list}:{})}:{};
+}
+// A loaded post's mentors, newest field first: meta.mentors, then meta.mentor.
+// fallback is an older draft's free-text review mentor ("Woods, Gibson" since
+// the review shows them all).
+function mentorsOf(meta,fallback){
+  if(meta&&Array.isArray(meta.mentors)&&meta.mentors.length)return meta.mentors;
+  const one=(meta&&meta.mentor)||fallback||"";
+  return one?one.split(/\s*,\s*/).filter(Boolean):[];
+}
+let _mentorStyled=false;
+function mentorStyles(){
+  if(_mentorStyled)return;_mentorStyled=true;
+  const st=document.createElement("style");
+  st.textContent=
+`.mentor-row{display:flex;gap:.4rem;align-items:center;margin:.35rem 0 0}
+.mentor-row select{flex:1;min-width:0;padding:.5rem .6rem;border:1px solid var(--border,#e2e8f0);border-radius:8px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink,#1e293b)}
+.mentor-x{background:transparent;border:1px solid var(--border,#e2e8f0);border-radius:8px;color:#b91c1c;padding:.3rem .55rem;cursor:pointer;font-size:.8rem}
+.mentor-add{background:transparent;border:0;color:var(--accent,#2563eb);font-weight:600;font-size:.78rem;padding:.35rem 0 0;cursor:pointer}
+.mentor-add[hidden]{display:none}`;
+  document.head.appendChild(st);
+}
+
+// ---- figure order ------------------------------------------------------------
+// Moving a photo without deleting and re-uploading it: a student request, thanks
+// JK. ◀ ▶ swap a photo with its neighbour. Arrows rather than drag-and-drop,
+// which doesn't work with touch in iPad Safari.
+// lists: the arrays the photos live in, in page order (Part 1, then Part 2), so
+// a photo can cross into the next part; swapping keeps each part's count.
+// done(): re-render, save, preview.
+function addFigMoves(thumb,lists,i,done){
+  const n=lists.reduce((a,l)=>a+l.length,0);
+  if(n<2)return;
+  figMoveStyles();
+  const at=k=>{for(const l of lists){if(k<l.length)return [l,k];k-=l.length;}return [null,-1];};
+  const swap=(a,b)=>{
+    const [la,ia]=at(a),[lb,ib]=at(b);if(!la||!lb)return;
+    [la[ia],lb[ib]]=[lb[ib],la[ia]];done();
+  };
+  const row=document.createElement("div");row.className="fig-mv";
+  row.innerHTML=`<button type="button" title="Move earlier" aria-label="Move earlier"${i===0?" disabled":""}>◀</button>`+
+    `<button type="button" title="Move later" aria-label="Move later"${i===n-1?" disabled":""}>▶</button>`;
+  const [prev,next]=row.querySelectorAll("button");
+  prev.onclick=()=>swap(i,i-1);next.onclick=()=>swap(i,i+1);
+  thumb.querySelector("img").after(row);
+}
+let _figMoveStyled=false;
+function figMoveStyles(){
+  if(_figMoveStyled)return;_figMoveStyled=true;
+  const st=document.createElement("style");
+  st.textContent=
+`.fig-mv{display:flex;border-top:1px solid var(--border,#e2e8f0)}
+.fig-mv button{flex:1;background:#f8fafc;border:0;color:#475569;font-size:.7rem;padding:.25rem;cursor:pointer}
+.fig-mv button+button{border-left:1px solid var(--border,#e2e8f0)}
+.fig-mv button:hover:not(:disabled){background:#e2e8f0;color:#0f172a}
+.fig-mv button:disabled{opacity:.35;cursor:default}`;
+  document.head.appendChild(st);
+}
+
+// ---- writing / preview panes ---------------------------------------------------------------
+// Focus on writing, or on the preview, one pane at a time: a student request,
+// thanks RC. A three-way switch in the top bar (Write · Both · Preview),
+// remembered on the device. The preview keeps updating while it's hidden, so
+// it's current the moment it comes back.
+const PANE_KEY="dpea.pane.v1", PANES=["write","both","preview"];
+function setPane(mode,save){
+  if(!PANES.includes(mode))mode="both";
+  PANES.forEach(m=>document.body.classList.toggle("pane-"+m,m===mode&&m!=="both"));
+  document.querySelectorAll(".pane-sw button").forEach(b=>{
+    const on=b.dataset.pane===mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  if(save)try{localStorage.setItem(PANE_KEY,mode);}catch(e){}
+  window.dispatchEvent(new Event("resize"));      // anything sized to its pane re-measures
+}
+function wirePaneSwitch(){
+  const bar=document.querySelector(".toolbar");if(!bar||!document.querySelector(".wrap"))return;
+  const st=document.createElement("style");
+  st.textContent=
+`.pane-sw{display:inline-flex;border:1px solid var(--border,#e2e8f0);border-radius:999px;overflow:hidden;background:#fff;flex:none}
+.pane-sw button{background:transparent;border:0;color:var(--muted,#64748b);font:600 .74rem/1.2 system-ui,-apple-system,sans-serif;padding:.32rem .65rem;cursor:pointer}
+.pane-sw button+button{border-left:1px solid var(--border,#e2e8f0)}
+.pane-sw button.on{background:var(--accent,#2563eb);color:#fff}
+body.pane-write .wrap,body.pane-preview .wrap{grid-template-columns:1fr}
+body.pane-write .preview,body.pane-preview .form{display:none}
+body.pane-write .form{border-right:0;padding-left:max(1.25rem,calc((100% - 780px)/2));padding-right:max(1.25rem,calc((100% - 780px)/2))}
+@media (max-width:560px){.pane-sw button{padding:.3rem .45rem}}`;
+  document.head.appendChild(st);
+  const sw=document.createElement("span");sw.className="pane-sw";sw.setAttribute("role","group");sw.setAttribute("aria-label","Show");
+  sw.innerHTML=[["write","✍️ Write","Just the form"],["both","Both","Form and preview side by side"],["preview","👁 Preview","Just the preview"]]
+    .map(([m,t,tip])=>`<button type="button" data-pane="${m}" title="${tip}">${t}</button>`).join("");
+  sw.querySelectorAll("button").forEach(b=>b.onclick=()=>setPane(b.dataset.pane,true));
+  const spacer=bar.querySelector(".spacer");
+  if(spacer)spacer.before(sw);else bar.appendChild(sw);
+  let mode="both";try{mode=localStorage.getItem(PANE_KEY)||"both";}catch(e){}
+  setPane(mode,false);
+}
 // A senior's home period is simply the earliest one they're present for, so
 // periods are kept in ascending order and the lowest is the match key.
 function sortPeriods(list){

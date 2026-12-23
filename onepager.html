@@ -187,7 +187,7 @@
 </div>
 
 <script src="heic2any.min.js"></script>
-<script src="shared.js?v=26"></script>
+<script src="shared.js?v=28"></script>
 <script src="drive.js?v=12"></script>
 <script>
 const DRAFT_KEY="onePagerDraft";
@@ -254,6 +254,7 @@ function renderThumbs(){
       t.innerHTML=`<img src="${im.dataUrl}"><div class="fignum">Figure ${num}</div><input type="text" placeholder="Caption..." value="${esc(im.caption)}"><button class="rm">remove</button>`;
       t.querySelector("input").addEventListener("input",e=>{im.caption=e.target.value;autosave();schedulePreview();});
       armedClick(t.querySelector(".rm"),"Click again to remove",()=>{list.splice(idx,1);renderThumbs();autosave();updatePreview();});
+      addFigMoves(t,SECTIONS.map(s=>state.images[s.key]),num-1,()=>{renderThumbs();autosave();updatePreview();});
       box.appendChild(t);
     });
     $(key+"Drop").textContent=list.length>=MAX_FIGS?`${MAX_FIGS} figures added`:"Drag images here, or click to choose";

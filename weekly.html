@@ -300,11 +300,12 @@
 </div>
 
 <script src="heic2any.min.js"></script>
-<script src="shared.js?v=26"></script>
-<script src="perfreview.js?v=2"></script>
+<script src="shared.js?v=28"></script>
+<script src="perfreview.js?v=3"></script>
 <script src="drive.js?v=12"></script>
 <script>
 wireChrome();   // top bar menu, tips, checklist (shared.js) -- before anything below wires starters
+wirePaneSwitch();   // Write · Both · Preview in the top bar (shared.js)
 let syncIdLine=()=>{};   // the Title Card's name/grade line; wired once the profile is in (below)
 const state={images:{},cover:null};
 const DRAFT_KEY="portfolioDraft";
@@ -478,6 +479,7 @@ function renderThumbs(id){
       t.innerHTML=`<img src="${im.dataUrl}"><div class="fignum">Figure ${num}</div><input type="text" placeholder="Caption..." value="${esc(im.caption)}"><button class="rm">remove</button>`;
       t.querySelector("input").addEventListener("input",e=>{im.caption=e.target.value;autosave();schedulePreview();validate();});
       armedClick(t.querySelector(".rm"),"Click again to remove",()=>{state.images[id][g].splice(idx,1);renderThumbs(id);autosave();updatePreview();validate();});
+      addFigMoves(t,[state.images[id].g1,state.images[id].g2],num-1,()=>{renderThumbs(id);autosave();updatePreview();validate();});
       box.appendChild(t);
     });
   });
@@ -486,7 +488,7 @@ function renderThumbs(id){
 // ---- collect + build ----
 function collect(){
   return {
-    meta:{first:val("firstName"),last:val("lastName"),student:(val("firstName")+" "+val("lastName")).trim(),project:val("project"),classroom:val("classroom"),grade:val("grade"),unit:val("unit"),...scheduleMeta(),...(prIsOn()&&val("mentor")?{mentor:val("mentor")}:{}),personal:$("personalMode").checked},
+    meta:{first:val("firstName"),last:val("lastName"),student:(val("firstName")+" "+val("lastName")).trim(),project:val("project"),classroom:val("classroom"),grade:val("grade"),unit:val("unit"),...scheduleMeta(),...(prIsOn()?mentorMeta(mentorPick?mentorPick.list():[]):{}),personal:$("personalMode").checked},
     cover:state.cover||null,
     coverRef:state.coverRef||null,
     weeks:[...document.querySelectorAll(".week")].map(card=>{
@@ -848,8 +850,7 @@ function loadData(d){
   $("grade").value=d.meta?.grade||"";
   $("unit").value=d.meta?.unit||"";
   // Older drafts kept the mentor only on the review, as free text.
-  const mentor=d.meta?.mentor||(d.perf&&d.perf.mentor)||"";
-  $("mentor").value=MENTORS.includes(mentor)?mentor:"";
+  if(mentorPick)mentorPick.set(mentorsOf(d.meta,d.perf&&d.perf.mentor));
   $("personalMode").checked=!!(d.meta&&d.meta.personal);
   applyFieldVisibility();
   $("reflection").value=d.reflection||"";
@@ -880,7 +881,7 @@ function loadData(d){
 // single rule that decides whether it exists at all.
 function prIsOn(){return $("grade").value==="12" && !$("personalMode").checked;}
 function prCollect(){
-  return {week:val("prWeek"),mentor:val("mentor"),notes:val("prNotes"),
+  return {week:val("prWeek"),mentor:(mentorPick?mentorPick.list():[val("mentor")]).join(", "),notes:val("prNotes"),
     codes:prGetCodes(),deltas:prCollectDeltas()};
 }
 function prOnEdit(){autosave();prUpdateScore();validate();}
@@ -944,6 +945,7 @@ $("grade").addEventListener("change",()=>{applyFieldVisibility();fillGradeProjec
 wireRefCover({grade:schoolGrade,onChange:()=>{renderCover();autosave();updatePreview();}});
 ["prWeek","prNotes"].forEach(id=>$(id).addEventListener("input",prOnEdit));
 fillMentorSelect($("mentor"));
+var mentorPick=wireMentors($("mentor"),()=>{autosave();schedulePreview();prOnEdit();});
 $("mentor").addEventListener("change",()=>{autosave();schedulePreview();prOnEdit();});
 $("prAddDelta").onclick=()=>{prAddDelta("prDeltas",null,prOnEdit);prOnEdit();};
 initGradPicker(DEFAULT_GRAD,()=>{autosave();schedulePreview();});

@@ -75,6 +75,14 @@ the `standalone-archive` tag; restore them with
   can fold away the parts they aren't working on, with a **Collapse all** button
   in the toolbar; the choice lasts the session and a new visit starts fully
   expanded.
+- A **Write · Both · Preview** switch in the top bar shows just the form, both
+  panes, or just the preview, remembered on the device. The preview keeps
+  updating while hidden. (Weekly and unit posts; the one-pager keeps both,
+  since its preview is the fit check.)
+- Photos have **◀ ▶** buttons to move them without re-uploading. A move swaps
+  neighbours, so a photo can cross from Part 1 into Part 2 and each part keeps
+  its count. Arrows rather than drag-and-drop, which doesn't work with touch on
+  iPad. Reflection, File Management and one-pager figures move the same way.
 - The unit post opens with a required **Overview** (40–75 words): the big
   picture of the update, so a reader gets the goal and key takeaways before
   the detail. It's saved as `intro` and rides in the grading link as `o`.
@@ -349,7 +357,12 @@ submissions, the reviewer, the peer score and section scores, and the full comme
 Mentors come from the posts: every 12th-grade weekly and monthly post asks
 for one in a required dropdown (`MENTORS` in `shared.js`) and carries it as
 `meta.mentor`. It's asked per post, not in the hub profile, because a mentor
-can change. Point the tool at the unzipped submissions download. For posts made
+can change. A student can **add more mentors** under the first; the first stays
+`meta.mentor` for older tools, and `meta.mentors` lists all of them when there's
+more than one. The student is on **each mentor's tab** (a roster cell like
+"Harlow, Woods" does the same); in practice whoever they worked with more
+closely that week grades it. The performance review and
+`/grade` show them all. Point the tool at the unzipped submissions download. For posts made
 before that field existed, `--mentors` reads a roster (`.xlsx` or `.csv`, with
 first name, last name and mentor columns, found by header). The roster wins
 over a post, so it also corrects one. `--template` writes a `student,mentor`
